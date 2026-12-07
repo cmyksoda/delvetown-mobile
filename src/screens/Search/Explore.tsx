@@ -3,12 +3,10 @@ import {View} from 'react-native'
 import {Trans, useLingui} from '@lingui/react/macro'
 import {type ViewabilityConfig} from '@react-native/virtualized-lists'
 import {useQueryClient} from '@tanstack/react-query'
-import * as bcp47Match from 'bcp-47-match'
 
-import {popularInterests, useInterestsDisplayNames} from '#/lib/interests'
+import {useInterestsDisplayNames} from '#/lib/interests'
 import {cleanError} from '#/lib/strings/errors'
 import {sanitizeHandle} from '#/lib/strings/handles'
-import {useLanguagePrefs} from '#/state/preferences/languages'
 import {useModerationOpts} from '#/state/preferences/moderation-opts'
 import {RQKEY_ROOT as useActorSearchQueryKeyRoot} from '#/state/queries/actor-search'
 import {
@@ -57,7 +55,6 @@ import {
 import {ListSparkle_Stroke2_Corner0_Rounded as ListSparkle} from '#/components/icons/ListSparkle'
 import {StarterPackMultiPathLarge as StarterPackIcon} from '#/components/icons/StarterPack'
 import {UserCircle_Stroke2_Corner0_Rounded as Person} from '#/components/icons/UserCircle'
-import {boostInterests} from '#/components/InterestTabs'
 import {Loader} from '#/components/Loader'
 import * as ProfileCard from '#/components/ProfileCard'
 import {SubtleHover} from '#/components/SubtleHover'
@@ -226,27 +223,21 @@ export function Explore({
   const [selectedInterest, setSelectedInterest] = useState<string | null>(null)
 
   /*
-   * Begin special language handling
+   * Delvetown: delve.town's Explore is suggested accounts, then feeds to
+   * browse, in every language. Bluesky's "full experience" (trending, feed
+   * suggestions, starter packs, feed previews, interest tabs) isn't on the
+   * website, and the town doesn't run most of what it needs, so it stays off.
    */
-  const {contentLanguages} = useLanguagePrefs()
-  const useFullExperience = useMemo(() => {
-    if (contentLanguages.length === 0) return true
-    return bcp47Match.basicFilter('en', contentLanguages).length > 0
-  }, [contentLanguages])
-  const personalizedInterests = preferences?.interests?.tags
+  const useFullExperience = false
   const interestsDisplayNames = useInterestsDisplayNames()
-  const interests = Object.keys(interestsDisplayNames)
-    .sort(boostInterests(popularInterests))
-    .sort(boostInterests(personalizedInterests))
   const {
     data: suggestedUsers,
     isLoading: suggestedUsersIsLoading,
     error: suggestedUsersError,
     isRefetching: suggestedUsersIsRefetching,
   } = useGetSuggestedUsersForExploreQuery({
-    category: selectedInterest || (useFullExperience ? null : interests[0]),
+    category: selectedInterest,
   })
-  /* End special language handling */
 
   const {
     data: feeds,
@@ -255,7 +246,7 @@ export function Explore({
     isFetchingNextPage: isFetchingNextFeedsPage,
     error: feedsError,
     fetchNextPage: fetchNextFeedsPage,
-  } = useGetPopularFeedsQuery({limit: 10, enabled: useFullExperience})
+  } = useGetPopularFeedsQuery({limit: 10, enabled: !useFullExperience})
   const interestsNux = useNux(Nux.ExploreInterestsCard)
   const showInterestsNux =
     interestsNux.status === 'ready' && !interestsNux.nux?.completed
@@ -372,8 +363,9 @@ export function Explore({
   )
   const suggestedFollowsModule = useMemo(() => {
     const i: ExploreScreenItems[] = []
+    // Delvetown: one list, as on delve.town, with no interest tabs.
     i.push({
-      type: 'tabbedHeader',
+      type: 'header',
       key: 'suggested-accounts-header',
       title: l`Suggested accounts`,
       icon: Person,
@@ -383,7 +375,6 @@ export function Explore({
         metricsTag: 'suggestedAccounts',
         tab: 'user',
       },
-      hideDefaultTab: !useFullExperience,
     })
 
     if (suggestedUsersIsLoading || suggestedUsersIsRefetching) {
@@ -454,7 +445,7 @@ export function Explore({
     i.push({
       type: 'header',
       key: 'suggested-feeds-header',
-      title: l`Discover feeds`,
+      title: l`Browse feeds`,
       icon: ListSparkle,
       iconSize: 'md',
       searchButton: {
@@ -724,18 +715,19 @@ export function Explore({
     // Dynamic module ordering
 
     i.push(topBorder)
-    i.push(...interestsNuxModule)
-
-    i.push({type: 'liveEventFeedsBanner', key: 'liveEventFeedsBanner'})
 
     if (useFullExperience) {
+      i.push(...interestsNuxModule)
+      i.push({type: 'liveEventFeedsBanner', key: 'liveEventFeedsBanner'})
       i.push(trendingTopicsModule)
       i.push(...suggestedFeedsModule)
       i.push(...suggestedFollowsModule)
       i.push(...suggestedStarterPacksModule)
       i.push(...feedPreviewsModule)
     } else {
+      // Delvetown: delve.town's order, accounts first, then feeds.
       i.push(...suggestedFollowsModule)
+      i.push(...suggestedFeedsModule)
     }
 
     return i
