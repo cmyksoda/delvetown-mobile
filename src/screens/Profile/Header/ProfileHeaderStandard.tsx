@@ -10,6 +10,7 @@ import {msg} from '@lingui/core/macro'
 import {useLingui} from '@lingui/react'
 import {Trans} from '@lingui/react/macro'
 
+import {DELVE_UNSUPPORTED} from '#/lib/delve/config'
 import {useHaptics} from '#/lib/haptics'
 import {sanitizeDisplayName} from '#/lib/strings/display-names'
 import {logger} from '#/logger'
@@ -357,7 +358,7 @@ export function HeaderStandardButtons({
           </Button>
           {/* Invite friends is a native-only share sheet (the dialog is a
               no-op on web), so gate the entry point to avoid a dead button. */}
-          {IS_NATIVE && (
+          {IS_NATIVE && !DELVE_UNSUPPORTED.inviteFriends && (
             <Button
               testID="profileHeaderShareButton"
               size="small"
@@ -377,7 +378,9 @@ export function HeaderStandardButtons({
             </Button>
           )}
           <EditProfileDialog profile={profile} control={editProfileControl} />
-          {IS_NATIVE && <InviteFriendsDialog control={inviteFriendsControl} />}
+          {IS_NATIVE && !DELVE_UNSUPPORTED.inviteFriends && (
+            <InviteFriendsDialog control={inviteFriendsControl} />
+          )}
         </>
       ) : profile.viewer?.blocking ? (
         profile.viewer?.blockingByList ? null : (

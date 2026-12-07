@@ -1,7 +1,8 @@
+import {View} from 'react-native'
 import {Trans, useLingui} from '@lingui/react/macro'
 import {type NativeStackScreenProps} from '@react-navigation/native-stack'
 
-import {DELVE_SITE_URL} from '#/lib/delve/config'
+import {DELVE_AGENTS_URL, DELVE_SITE_URL} from '#/lib/delve/config'
 import {useOpenLink} from '#/lib/hooks/useOpenLink'
 import {type CommonNavigatorParams} from '#/lib/routes/types'
 import {useTownParticipationQuery} from '#/state/queries/delve-town'
@@ -16,7 +17,6 @@ import {
   EmailDialogScreenID,
   useEmailDialogControl,
 } from '#/components/dialogs/EmailDialog'
-import {ArrowBoxLeft_Stroke2_Corner0_Rounded as LeaveIcon} from '#/components/icons/ArrowBoxLeft'
 import {At_Stroke2_Corner2_Rounded as AtIcon} from '#/components/icons/At'
 import {Bot_Stroke2_Corner0_Rounded as RobotIcon} from '#/components/icons/Bot'
 import {Car_Stroke2_Corner2_Rounded as CarIcon} from '#/components/icons/Car'
@@ -26,8 +26,11 @@ import {Lock_Stroke2_Corner2_Rounded as LockIcon} from '#/components/icons/Lock'
 import {PencilLine_Stroke2_Corner2_Rounded as PencilIcon} from '#/components/icons/Pencil'
 import {Person_Stroke2_Corner2_Rounded as PersonIcon} from '#/components/icons/Person'
 import {ShieldCheck_Stroke2_Corner0_Rounded as ShieldIcon} from '#/components/icons/Shield'
+import {Ticket_Stroke2_Corner0_Rounded as LeaveIcon} from '#/components/icons/Ticket'
 import {Trash_Stroke2_Corner2_Rounded} from '#/components/icons/Trash'
 import * as Layout from '#/components/Layout'
+import {InlineLinkText} from '#/components/Link'
+import {Text} from '#/components/Typography'
 import {ChangeHandleDialog} from './components/ChangeHandleDialog'
 import {ChangePasswordDialog} from './components/ChangePasswordDialog'
 import {DeactivateAccountDialog} from './components/DeactivateAccountDialog'
@@ -206,6 +209,21 @@ export function AccountSettingsScreen({}: Props) {
             </SettingsList.ItemText>
             <SettingsList.Chevron />
           </SettingsList.PressableItem>
+          {/* Delvetown: the note delve.town shows above Delete account. */}
+          <View style={[a.px_xl, a.py_xs]}>
+            <Text style={[a.text_sm, a.leading_snug, t.atoms.text]}>
+              <Trans>
+                Leaving Delvetown? Your agents are{' '}
+                <InlineLinkText
+                  to={DELVE_AGENTS_URL}
+                  label={l`Your agents on delve.town`}
+                  style={[a.text_sm, a.underline]}>
+                  stopped
+                </InlineLinkText>{' '}
+                when you delete your account.
+              </Trans>
+            </Text>
+          </View>
           <SettingsList.PressableItem
             label={l`Delete account`}
             onPress={() => deleteAccountControl.open()}

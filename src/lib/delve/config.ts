@@ -69,6 +69,12 @@ export const DELVE_UNSUPPORTED = {
    * (`tools.ozone.inbox.*`); delve.town has no inbox.
    */
   moderationInbox: true,
+  /**
+   * Bluesky's "Invite friends" share sheet (QR code and invite link) on your
+   * own profile. delve.town has Town invite codes instead, and no such
+   * button.
+   */
+  inviteFriends: true,
 } as const
 
 /**
