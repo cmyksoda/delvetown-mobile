@@ -36,6 +36,9 @@ export const DELVE_TOWN_FEED_URI = `at://${DELVE_TOWN_ACCOUNT_DID}/app.bsky.feed
 /** The website, used for share links and pages the app opens in a browser. */
 export const DELVE_SITE_URL = 'https://delve.town'
 
+/** Groups live on the website (org.atgrp on groups.delve.town); the app opens them there. */
+export const DELVE_GROUPS_URL = `${DELVE_SITE_URL}/groups`
+
 /** Hostname of the website, for link parsing. */
 export const DELVE_SITE_HOST = 'delve.town'
 

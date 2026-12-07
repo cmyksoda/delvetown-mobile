@@ -117,6 +117,7 @@ jest.mock('#/components/Dialog', () => ({
   useDialogControl: () => ({open: jest.fn()}),
 }))
 jest.mock('#/components/Divider', () => ({Divider: () => null}))
+jest.mock('#/lib/hooks/useOpenLink', () => ({useOpenLink: () => jest.fn()}))
 jest.mock('#/components/OTAChannelNotice', () => ({
   OTAChannelNotice: () => null,
 }))

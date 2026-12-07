@@ -21,8 +21,9 @@ import {
   UNREAD_NOTIFICATION_CAP,
 } from '#/lib/constants'
 import {type PressableScale} from '#/lib/custom-animations/PressableScale'
-import {DELVE_UNSUPPORTED} from '#/lib/delve/config'
+import {DELVE_GROUPS_URL, DELVE_UNSUPPORTED} from '#/lib/delve/config'
 import {useNavigationTabState} from '#/lib/hooks/useNavigationTabState'
+import {useOpenLink} from '#/lib/hooks/useOpenLink'
 import {getTabState, TabState} from '#/lib/routes/helpers'
 import {
   getTabNavigationAction,
@@ -57,6 +58,7 @@ import {
 } from '#/components/icons/Bookmark'
 import {BulletList_Stroke2_Corner0_Rounded as ListIcon} from '#/components/icons/BulletList'
 import {Earth_Stroke2_Corner0_Rounded as EarthIcon} from '#/components/icons/Earth'
+import {Group3_Stroke2_Corner0_Rounded as GroupIcon} from '#/components/icons/Group'
 import {
   Hashtag_Filled_Corner0_Rounded as HashtagFilledIcon,
   Hashtag_Stroke2_Corner0_Rounded as HashtagIcon,
@@ -427,6 +429,7 @@ let DrawerContent = ({}: React.PropsWithoutRef<{}>): React.ReactNode => {
             )}
             <FeedsMenuItem isActive={isAtFeeds} onPress={onPressMyFeeds} />
             <ListsMenuItem onPress={onPressLists} />
+            <GroupsMenuItem />
             <BookmarksMenuItem
               isActive={isAtBookmarks}
               onPress={onPressBookmarks}
@@ -697,6 +700,25 @@ let ListsMenuItem = ({onPress}: {onPress: () => void}): React.ReactNode => {
 }
 ListsMenuItem = memo(ListsMenuItem)
 
+/**
+ * Delvetown's groups live on delve.town (its group host runs the Atmosphere
+ * Groups spec, which this app doesn't speak yet), so this opens them there.
+ */
+let GroupsMenuItem = (_props: {}): React.ReactNode => {
+  const {t: l} = useLingui()
+  const t = useTheme()
+  const openLink = useOpenLink()
+
+  return (
+    <MenuItem
+      icon={<GroupIcon style={[t.atoms.text]} width={iconWidth} />}
+      label={l`Groups`}
+      onPress={() => openLink(DELVE_GROUPS_URL)}
+    />
+  )
+}
+GroupsMenuItem = memo(GroupsMenuItem)
+
 let BookmarksMenuItem = ({
   isActive,
   onPress,
@@ -870,24 +892,13 @@ function MenuItem({
 }
 
 function ExtraLinks() {
-  const {t: l} = useLingui()
   const t = useTheme()
   const logoVariant = useLogoVariant()
 
   return (
     <View style={[a.flex_col, a.gap_md, a.flex_wrap]}>
-      <InlineLinkText
-        style={[a.text_md]}
-        label={l`Terms of Service`}
-        to="https://bsky.social/about/support/tos">
-        <Trans>Terms of Service</Trans>
-      </InlineLinkText>
-      <InlineLinkText
-        style={[a.text_md]}
-        to="https://bsky.social/about/support/privacy-policy"
-        label={l`Privacy Policy`}>
-        <Trans>Privacy Policy</Trans>
-      </InlineLinkText>
+      {/* Delvetown: no Terms of Service or Privacy Policy links here, as on
+          delve.town's own menu. */}
       {logoVariant === 'kawaii' && (
         <Text style={t.atoms.text_contrast_medium}>
           <Trans>
