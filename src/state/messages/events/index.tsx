@@ -1,6 +1,7 @@
 import {createContext, useContext, useEffect, useState} from 'react'
 import {AppState} from 'react-native'
 
+import {DELVE_UNSUPPORTED} from '#/lib/delve/config'
 import {MessagesEventBus} from '#/state/messages/events/agent'
 import {useChatClient, useSession} from '#/state/session'
 
@@ -24,7 +25,8 @@ export function MessagesEventBusProvider({
 }) {
   const {currentAccount} = useSession()
 
-  if (!currentAccount) {
+  /** Delvetown runs no chat service, so the chat event bus never starts. */
+  if (!currentAccount || DELVE_UNSUPPORTED.directMessages) {
     return (
       <MessagesEventBusContext.Provider value={null}>
         {children}

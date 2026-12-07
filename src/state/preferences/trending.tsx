@@ -7,6 +7,7 @@ import {
   useState,
 } from 'react'
 
+import {DELVE_UNSUPPORTED} from '#/lib/delve/config'
 import * as persisted from '#/state/persisted'
 
 type StateContext = {
@@ -67,8 +68,12 @@ export function Provider({children}: React.PropsWithChildren<{}>) {
   /*
    * Context
    */
+  /** Delvetown runs no trends service, so trends stay off. */
   const state = useMemo(
-    () => ({trendingDisabled, trendingVideoDisabled}),
+    () => ({
+      trendingDisabled: DELVE_UNSUPPORTED.trends || trendingDisabled,
+      trendingVideoDisabled: DELVE_UNSUPPORTED.video || trendingVideoDisabled,
+    }),
     [trendingDisabled, trendingVideoDisabled],
   )
   const api = useMemo(

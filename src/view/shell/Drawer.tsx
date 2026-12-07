@@ -21,6 +21,7 @@ import {
   UNREAD_NOTIFICATION_CAP,
 } from '#/lib/constants'
 import {type PressableScale} from '#/lib/custom-animations/PressableScale'
+import {DELVE_UNSUPPORTED} from '#/lib/delve/config'
 import {useNavigationTabState} from '#/lib/hooks/useNavigationTabState'
 import {getTabState, TabState} from '#/lib/routes/helpers'
 import {
@@ -411,7 +412,9 @@ let DrawerContent = ({}: React.PropsWithoutRef<{}>): React.ReactNode => {
           <>
             <SearchMenuItem isActive={isAtSearch} onPress={onPressSearch} />
             <HomeMenuItem isActive={isAtHome} onPress={onPressHome} />
-            <ChatMenuItem isActive={isAtMessages} onPress={onPressMessages} />
+            {!DELVE_UNSUPPORTED.directMessages && (
+              <ChatMenuItem isActive={isAtMessages} onPress={onPressMessages} />
+            )}
             <NotificationsMenuItem
               isActive={isAtNotifications}
               onPress={onPressNotifications}

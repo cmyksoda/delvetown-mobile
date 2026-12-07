@@ -64,6 +64,7 @@ import {
   type SupportedMimeTypes,
   VIDEO_MAX_DURATION_MS,
 } from '#/lib/constants'
+import {DELVE_UNSUPPORTED} from '#/lib/delve/config'
 import {useNonReactiveCallback} from '#/lib/hooks/useNonReactiveCallback'
 import {createVideoTelemetry} from '#/lib/media/video/telemetry'
 import {mimeToExt} from '#/lib/media/video/util'
@@ -2312,7 +2313,10 @@ function ComposerFooter({
             <ToolbarWrapper style={[a.flex_row, a.align_center, a.gap_xs]}>
               <SelectMediaButton
                 disabled={isMediaSelectionDisabled}
-                allowedAssetTypes={selectedAssetsType}
+                allowedAssetTypes={
+                  selectedAssetsType ??
+                  (DELVE_UNSUPPORTED.video ? 'image' : undefined)
+                }
                 selectedAssetsCount={selectedAssetsCount}
                 onSelectAssets={onSelectAssets}
                 autoOpen={openGallery}
@@ -2325,7 +2329,10 @@ function ComposerFooter({
                 }
                 onAdd={onImageAdd}
               />
-              <SelectGifBtn onSelectGif={onSelectGif} disabled={!!media} />
+              {/** Delvetown: GIF search runs through Bluesky's servers. */}
+              {!DELVE_UNSUPPORTED.gifSearch && (
+                <SelectGifBtn onSelectGif={onSelectGif} disabled={!!media} />
+              )}
               {IS_WEB && gtPhone ? (
                 <EmojiPicker.Root nextFocusRef={textInputRef}>
                   <EmojiPicker.Trigger label={l`Open emoji picker`}>

@@ -1,5 +1,6 @@
 import {useQuery} from '@tanstack/react-query'
 
+import {DELVE_UNSUPPORTED} from '#/lib/delve/config'
 import {useChatClient, useSession} from '#/state/session'
 import {useAgeAssurance} from '#/ageAssurance'
 import {chat} from '#/lexicons'
@@ -31,6 +32,7 @@ export function useUnreadCountsQuery() {
       })
     },
     staleTime: STALE.SECONDS.FIFTEEN,
-    enabled: hasSession,
+    /** Delvetown runs no chat service, so never ask it for unread counts. */
+    enabled: hasSession && !DELVE_UNSUPPORTED.directMessages,
   })
 }

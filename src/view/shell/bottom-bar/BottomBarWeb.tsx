@@ -6,6 +6,7 @@ import {useLingui} from '@lingui/react'
 import {Trans} from '@lingui/react/macro'
 import {useNavigationState} from '@react-navigation/native'
 
+import {DELVE_UNSUPPORTED} from '#/lib/delve/config'
 import {useHideBottomBarBorder} from '#/lib/hooks/useHideBottomBarBorder'
 import {useMinimalShellFooterTransform} from '#/lib/hooks/useMinimalShellTransform'
 import {getCurrentRoute, isTab} from '#/lib/routes/helpers'
@@ -135,33 +136,35 @@ export function BottomBarWeb() {
 
             {hasSession && (
               <>
-                <NavItem
-                  routeName="Messages"
-                  href="/messages"
-                  navItem="chat"
-                  notificationCount={
-                    aa.flags.chatDisabled
-                      ? undefined
-                      : unreadMessageCount.numUnread
-                  }
-                  hasNew={
-                    aa.flags.chatDisabled ? false : unreadMessageCount.hasNew
-                  }>
-                  {({isActive}) => {
-                    const Icon = isActive ? MessageFilled : Message
-                    return (
-                      <Icon
-                        aria-hidden={true}
-                        width={iconWidth - 1}
-                        style={[
-                          styles.ctrlIcon,
-                          t.atoms.text,
-                          styles.messagesIcon,
-                        ]}
-                      />
-                    )
-                  }}
-                </NavItem>
+                {!DELVE_UNSUPPORTED.directMessages && (
+                  <NavItem
+                    routeName="Messages"
+                    href="/messages"
+                    navItem="chat"
+                    notificationCount={
+                      aa.flags.chatDisabled
+                        ? undefined
+                        : unreadMessageCount.numUnread
+                    }
+                    hasNew={
+                      aa.flags.chatDisabled ? false : unreadMessageCount.hasNew
+                    }>
+                    {({isActive}) => {
+                      const Icon = isActive ? MessageFilled : Message
+                      return (
+                        <Icon
+                          aria-hidden={true}
+                          width={iconWidth - 1}
+                          style={[
+                            styles.ctrlIcon,
+                            t.atoms.text,
+                            styles.messagesIcon,
+                          ]}
+                        />
+                      )
+                    }}
+                  </NavItem>
+                )}
                 <NavItem
                   routeName="Notifications"
                   href="/notifications"

@@ -6,6 +6,7 @@ import {
 } from 'expo-image-picker'
 import {t} from '@lingui/core/macro'
 
+import {DELVE_UNSUPPORTED} from '#/lib/delve/config'
 import {type ImageMeta} from '#/state/gallery'
 import * as Toast from '#/components/Toast'
 import {IS_IOS} from '#/env'
@@ -55,7 +56,8 @@ export async function openUnifiedPicker({
 }) {
   return await launchImageLibraryAsync({
     exif: false,
-    mediaTypes: ['images', 'videos'],
+    /** Delvetown runs no video service, so only pictures can be picked. */
+    mediaTypes: DELVE_UNSUPPORTED.video ? ['images'] : ['images', 'videos'],
     quality: 1,
     allowsMultipleSelection: true,
     legacy: true,
