@@ -9,7 +9,10 @@ import {useNavigation} from '@react-navigation/native'
 import {type NativeStackScreenProps} from '@react-navigation/native-stack'
 
 import {HELP_DESK_URL, HITSLOP_10} from '#/lib/constants'
+import {DELVE_AGENTS_URL, DELVE_BLUESKY_SETTINGS} from '#/lib/delve/config'
+import {isInviteCodeUsable} from '#/lib/delve/invitations'
 import {useAccountSwitcher} from '#/lib/hooks/useAccountSwitcher'
+import {useOpenLink} from '#/lib/hooks/useOpenLink'
 import {useApplyPullRequestOTAUpdate} from '#/lib/hooks/useOTAUpdates'
 import {getHomeNavigationAction} from '#/lib/routes/navigation'
 import {
@@ -22,6 +25,7 @@ import {useProfileShadow} from '#/state/cache/profile-shadow'
 import * as persisted from '#/state/persisted'
 import {clearStorage} from '#/state/persisted'
 import {useModerationOpts} from '#/state/preferences/moderation-opts'
+import {useTownInviteCodesQuery} from '#/state/queries/delve-town'
 import {useDeleteActorDeclaration} from '#/state/queries/messages/actor-declaration'
 import {useModerationInboxUnreadCountQuery} from '#/state/queries/moderation-inbox'
 import {useProfileQuery, useProfilesQuery} from '#/state/queries/profile'
@@ -47,6 +51,7 @@ import {SwitchAccountDialog} from '#/components/dialogs/SwitchAccount'
 import {Accessibility_Stroke2_Corner2_Rounded as AccessibilityIcon} from '#/components/icons/Accessibility'
 import {Beaker_Stroke2_Corner2_Rounded as BeakerIcon} from '#/components/icons/Beaker'
 import {Bell_Stroke2_Corner0_Rounded as NotificationIcon} from '#/components/icons/Bell'
+import {Bot_Stroke2_Corner0_Rounded as BotIcon} from '#/components/icons/Bot'
 import {BubbleInfo_Stroke2_Corner2_Rounded as BubbleInfoIcon} from '#/components/icons/BubbleInfo'
 import {ChevronTop_Stroke2_Corner0_Rounded as ChevronUpIcon} from '#/components/icons/Chevron'
 import {CircleQuestion_Stroke2_Corner2_Rounded as CircleQuestionIcon} from '#/components/icons/CircleQuestion'
@@ -63,6 +68,7 @@ import {
   PersonX_Stroke2_Corner0_Rounded as PersonXIcon,
 } from '#/components/icons/Person'
 import {RaisingHand4Finger_Stroke2_Corner2_Rounded as HandIcon} from '#/components/icons/RaisingHand'
+import {Ticket_Stroke2_Corner0_Rounded as TicketIcon} from '#/components/icons/Ticket'
 import {Window_Stroke2_Corner2_Rounded as WindowIcon} from '#/components/icons/Window'
 import * as Layout from '#/components/Layout'
 import {Loader} from '#/components/Loader'
@@ -82,6 +88,12 @@ import {useActivitySubscriptionsNudged} from '#/storage/hooks/activity-subscript
 type Props = NativeStackScreenProps<CommonNavigatorParams, 'Settings'>
 export function SettingsScreen({}: Props) {
   const ax = useAnalytics()
+  const t = useTheme()
+  const openLink = useOpenLink()
+  const {data: inviteCodes} = useTownInviteCodesQuery()
+  const usableInviteCodes = (inviteCodes ?? []).filter(
+    isInviteCodeUsable,
+  ).length
   const {t: l} = useLingui()
   const unreadCountQuery = useModerationInboxUnreadCountQuery()
   const unreadCount = unreadCountQuery.data?.unreadCounts.total ?? 0
@@ -189,6 +201,23 @@ export function SettingsScreen({}: Props) {
               <Trans>Account</Trans>
             </SettingsList.ItemText>
           </SettingsList.LinkItem>
+          {/* Delvetown: the accounts you run as agents. The town manages
+              them on delve.town, so this opens that page. */}
+          <SettingsList.PressableItem
+            label={l`Agents`}
+            accessibilityHint={l`Opens your agents on delve.town`}
+            onPress={() => openLink(DELVE_AGENTS_URL)}>
+            <SettingsList.ItemIcon icon={BotIcon} />
+            <View style={[a.flex_1, a.gap_2xs]}>
+              <SettingsList.ItemText>
+                <Trans>Agents</Trans>
+              </SettingsList.ItemText>
+              <Text style={[a.text_sm, t.atoms.text_contrast_medium]}>
+                <Trans>You're responsible for these accounts.</Trans>
+              </Text>
+            </View>
+            <SettingsList.Chevron />
+          </SettingsList.PressableItem>
           <SettingsList.LinkItem
             to="/settings/privacy-and-security"
             label={l`Privacy and security`}>
@@ -199,7 +228,7 @@ export function SettingsScreen({}: Props) {
           </SettingsList.LinkItem>
           <SettingsList.LinkItem
             to="/moderation"
-            label={l`Moderation tools`}
+            label={l`Moderation and content filters`}
             accessibilityHint={
               unreadCount > 0
                 ? plural(unreadCount, {
@@ -210,7 +239,7 @@ export function SettingsScreen({}: Props) {
             }>
             <SettingsList.ItemIcon icon={HandIcon} />
             <SettingsList.ItemText>
-              <Trans>Moderation tools</Trans>
+              <Trans>Moderation and content filters</Trans>
             </SettingsList.ItemText>
             <SettingsList.BadgeCount count={unreadCount} />
           </SettingsList.LinkItem>
@@ -230,7 +259,23 @@ export function SettingsScreen({}: Props) {
               <Trans>Content and media</Trans>
             </SettingsList.ItemText>
           </SettingsList.LinkItem>
-          {IS_NATIVE &&
+          {/* Delvetown: Bluesky's contact matching isn't part of the town;
+              invite codes take its place, as on delve.town. */}
+          <SettingsList.LinkItem
+            to="/settings/invite-codes"
+            label={l`Invite codes`}>
+            <SettingsList.ItemIcon icon={TicketIcon} />
+            <SettingsList.ItemText>
+              <Trans>Invite codes</Trans>
+            </SettingsList.ItemText>
+            {usableInviteCodes > 0 && (
+              <SettingsList.BadgeText>
+                {usableInviteCodes}
+              </SettingsList.BadgeText>
+            )}
+          </SettingsList.LinkItem>
+          {DELVE_BLUESKY_SETTINGS &&
+            IS_NATIVE &&
             findContactsEnabled &&
             !ax.features.enabled(ax.features.ImportContactsSettingsDisable) && (
               <SettingsList.LinkItem
@@ -264,14 +309,18 @@ export function SettingsScreen({}: Props) {
               <Trans>Languages</Trans>
             </SettingsList.ItemText>
           </SettingsList.LinkItem>
-          <SettingsList.LinkItem
-            to="/settings/beta-features"
-            label={l`Beta features`}>
-            <SettingsList.ItemIcon icon={BeakerIcon} />
-            <SettingsList.ItemText>
-              <Trans>Beta features</Trans>
-            </SettingsList.ItemText>
-          </SettingsList.LinkItem>
+          {/* Delvetown: Bluesky's beta program runs on Bluesky's own
+              feature-flag service, which the town doesn't use. */}
+          {DELVE_BLUESKY_SETTINGS && (
+            <SettingsList.LinkItem
+              to="/settings/beta-features"
+              label={l`Beta features`}>
+              <SettingsList.ItemIcon icon={BeakerIcon} />
+              <SettingsList.ItemText>
+                <Trans>Beta features</Trans>
+              </SettingsList.ItemText>
+            </SettingsList.LinkItem>
+          )}
           <SettingsList.PressableItem
             onPress={() => void Linking.openURL(HELP_DESK_URL)}
             label={l`Help`}
