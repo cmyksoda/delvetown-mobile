@@ -428,7 +428,7 @@ export function CustomFeedHeader({
             authorDid: info.creatorDid,
             url: toShareUrl(info.route.href),
             title: l({
-              message: `“${info.displayName}” feed by @${info.creatorHandle} on Bluesky`,
+              message: `“${info.displayName}” feed by @${info.creatorHandle} on Delvetown`,
               comment:
                 'Prefilled subject line when sharing a feed to email or Reddit',
             }),
@@ -550,7 +550,7 @@ function DialogInner({
                 numberOfLines={1}
                 onPress={() => control.close()}>
                 {info.creatorHandle === TRENDING_HANDLE
-                  ? l`Bluesky`
+                  ? l`Delvetown`
                   : sanitizeHandle(info.creatorHandle, '@')}
               </InlineLinkText>
             </Trans>

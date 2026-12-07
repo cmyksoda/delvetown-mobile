@@ -16,7 +16,6 @@ import {Key_Stroke2_Corner2_Rounded as KeyIcon} from '#/components/icons/Key'
 import {MagnifyingGlass_Stroke2_Corner0_Rounded as MagnifyingGlassIcon} from '#/components/icons/MagnifyingGlass'
 import {ShieldCheck_Stroke2_Corner0_Rounded as ShieldIcon} from '#/components/icons/Shield'
 import * as Layout from '#/components/Layout'
-import {InlineLinkText} from '#/components/Link'
 import {type app} from '#/lexicons'
 import {AlgoVisibilityOptOut} from './components/AlgoVisibilityOptOut'
 import {Email2FAToggle} from './components/Email2FAToggle'
@@ -118,21 +117,13 @@ export function PrivacyAndSecuritySettingsScreen({}: Props) {
                 <Admonition.Content>
                   <Admonition.Text>
                     <Trans>
-                      Note: Bluesky is part of the Atmosphere, an open public
+                      Note: Delvetown is part of the Atmosphere, an open public
                       network. These settings ask other apps and websites to
                       limit your visibility, but they can choose not to. Your
                       public content may still appear elsewhere.
                     </Trans>
                   </Admonition.Text>
-                  <Admonition.Text>
-                    <InlineLinkText
-                      label={_(
-                        msg`Learn more about what is public on Bluesky.`,
-                      )}
-                      to="https://blueskyweb.zendesk.com/hc/en-us/articles/15835264007693-Data-Privacy">
-                      <Trans>Learn more about what is public on Bluesky.</Trans>
-                    </InlineLinkText>
-                  </Admonition.Text>
+                  {/* Delvetown: no Learn more link here, as on delve.town. */}
                 </Admonition.Content>
               </Admonition.Row>
             </Admonition.Outer>

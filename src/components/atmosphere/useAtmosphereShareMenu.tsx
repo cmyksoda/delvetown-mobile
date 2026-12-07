@@ -66,7 +66,7 @@ export function useAtmosphereShareMenu({uri}: {uri: string}) {
             logAction('createPost')
             requireAuth(() => openComposer({text: uri, logContext: 'Other'}))
           }}>
-          <Menu.ItemText>{l`Post to Bluesky`}</Menu.ItemText>
+          <Menu.ItemText>{l`Post to Delvetown`}</Menu.ItemText>
           <Menu.ItemIcon icon={BlueskyIcon} position="right" />
         </Menu.Item>
         {canSendViaChat && (
