@@ -126,57 +126,71 @@ function DialogInner({
     },
     onSuccess: (_data, activitySubscription) => {
       control.close(() => {
-        updateProfileShadow(queryClient, profile.did, {
-          activitySubscription,
-        })
-
-        if (!activitySubscription.post && !activitySubscription.reply) {
-          ax.metric('activitySubscription:disable', {})
-          Toast.show(
-            _(
-              msg`You will no longer receive notifications for ${sanitizeHandle(profile.handle, '@')}`,
-            ),
-            {
-              type: 'success',
-            },
-          )
-
-          // filter out the subscription
-          queryClient.setQueryData(
-            RQKEY_getActivitySubscriptions,
-            (
-              old?: InfiniteData<app.bsky.notification.listActivitySubscriptions.$OutputBody>,
-            ) => {
-              if (!old) return old
-              return {
-                ...old,
-                pages: old.pages.map(page => ({
-                  ...page,
-                  subscriptions: page.subscriptions.filter(
-                    item => item.did !== profile.did,
-                  ),
-                })),
-              }
-            },
-          )
-        } else {
-          ax.metric('activitySubscription:enable', {
-            setting: activitySubscription.reply ? 'posts_and_replies' : 'posts',
+        /*
+         * Delvetown: the setting is already saved by now. Whatever goes wrong
+         * in updating the screens after it is logged, not thrown, so saving
+         * can't take the app down with it.
+         */
+        try {
+          updateProfileShadow(queryClient, profile.did, {
+            activitySubscription,
           })
-          if (!initialState.post && !initialState.reply) {
+
+          if (!activitySubscription.post && !activitySubscription.reply) {
+            ax.metric('activitySubscription:disable', {})
             Toast.show(
               _(
-                msg`You'll start receiving notifications for ${sanitizeHandle(profile.handle, '@')}!`,
+                msg`You will no longer receive notifications for ${sanitizeHandle(profile.handle, '@')}`,
               ),
               {
                 type: 'success',
               },
             )
+
+            // filter out the subscription
+            queryClient.setQueryData(
+              RQKEY_getActivitySubscriptions,
+              (
+                old?: InfiniteData<app.bsky.notification.listActivitySubscriptions.$OutputBody>,
+              ) => {
+                if (!old) return old
+                return {
+                  ...old,
+                  pages: old.pages.map(page => ({
+                    ...page,
+                    subscriptions: page.subscriptions.filter(
+                      item => item.did !== profile.did,
+                    ),
+                  })),
+                }
+              },
+            )
           } else {
-            Toast.show(_(msg`Changes saved`), {
-              type: 'success',
+            ax.metric('activitySubscription:enable', {
+              setting: activitySubscription.reply
+                ? 'posts_and_replies'
+                : 'posts',
             })
+            if (!initialState.post && !initialState.reply) {
+              Toast.show(
+                _(
+                  msg`You'll start receiving notifications for ${sanitizeHandle(profile.handle, '@')}!`,
+                ),
+                {
+                  type: 'success',
+                },
+              )
+            } else {
+              Toast.show(_(msg`Changes saved`), {
+                type: 'success',
+              })
+            }
           }
+        } catch (err) {
+          ax.logger.error(
+            'Could not update screens after saving activity subscription',
+            {message: err},
+          )
         }
       })
     },

@@ -4,6 +4,7 @@ import {type QueryClient} from '@tanstack/react-query'
 import {EventEmitter} from 'eventemitter3'
 
 import {batchedUpdates} from '#/lib/batchedUpdates'
+import {logger} from '#/logger'
 import {findAllProfilesInQueryData as findAllProfilesInActivitySubscriptionsQueryData} from '#/state/queries/activity-subscriptions'
 import {findAllProfilesInQueryData as findAllProfilesInActorSearchQueryData} from '#/state/queries/actor-search'
 import {findAllProfilesInQueryData as findAllProfilesInExploreFeedPreviewsQueryData} from '#/state/queries/explore-feed-previews'
@@ -340,38 +341,99 @@ export function mergeShadow<TProfileView extends bsky.profile.AnyProfileView>(
   })
 }
 
+/**
+ * Delvetown: runs one cache's finder so that a cache holding a shape the
+ * finder doesn't expect (a notification whose post the town couldn't load,
+ * say) is skipped and logged, rather than throwing out of whatever changed a
+ * profile and taking the screen down with it. Only real profile objects get
+ * through, since a shadow is kept in a WeakMap keyed by the profile.
+ */
+function* safely(
+  finder: () => Generator<bsky.profile.AnyProfileView, void>,
+): Generator<bsky.profile.AnyProfileView, void> {
+  try {
+    for (const profile of finder()) {
+      if (profile && typeof profile === 'object') {
+        yield profile
+      }
+    }
+  } catch (e) {
+    logger.error('profile-shadow: a cache could not be searched', {
+      message: e,
+    })
+  }
+}
+
 function* findProfilesInCache(
   queryClient: QueryClient,
   did: string,
 ): Generator<bsky.profile.AnyProfileView, void> {
-  yield* findAllProfilesInAtmosphereActivityListQueryData(queryClient, did)
-  yield* findAllProfilesInAtmosphereActivityFeedQueryData(queryClient, did)
-  yield* findAllProfilesInAtmospherePublicationsQueryData(queryClient, did)
-  yield* findAllProfilesInAtmosphereExploreQueryData(queryClient, did)
-  yield* findAllProfilesInListMembersQueryData(queryClient, did)
-  yield* findAllProfilesInMyBlockedAccountsQueryData(queryClient, did)
-  yield* findAllProfilesInMyMutedAccountsQueryData(queryClient, did)
-  yield* findAllProfilesInPostLikedByQueryData(queryClient, did)
-  yield* findAllProfilesInPostRepostedByQueryData(queryClient, did)
-  yield* findAllProfilesInPostQuotesQueryData(queryClient, did)
-  yield* findAllProfilesInProfileQueryData(queryClient, did)
-  yield* findAllProfilesInProfileFollowersQueryData(queryClient, did)
-  yield* findAllProfilesInProfileFollowsQueryData(queryClient, did)
-  yield* findAllProfilesInSuggestedOnboardingUsersQueryData(queryClient, did)
-  yield* findAllProfilesInSuggestedUsersForDiscoverQueryData(queryClient, did)
-  yield* findAllProfilesInSuggestedUsersForExploreQueryData(queryClient, did)
-  yield* findAllProfilesInSuggestedUsersForSeeMoreQueryData(queryClient, did)
-  yield* findAllProfilesInSuggestedFollowsQueryData(queryClient, did)
-  yield* findAllProfilesInActorSearchQueryData(queryClient, did)
-  yield* findAllProfilesInListConvosQueryData(queryClient, did)
-  yield* findAllProfilesInListConvoRequestsQueryData(queryClient, did)
-  yield* findAllProfilesInFeedsQueryData(queryClient, did)
-  yield* findAllProfilesInPostThreadV2QueryData(queryClient, did)
-  yield* findAllProfilesInKnownFollowersQueryData(queryClient, did)
-  yield* findAllProfilesInExploreFeedPreviewsQueryData(queryClient, did)
-  yield* findAllProfilesInActivitySubscriptionsQueryData(queryClient, did)
-  yield* findAllProfilesInNotifsQueryData(queryClient, did)
-  yield* findAllProfilesInContactMatchesQueryData(queryClient, did)
-  yield* findAllProfilesInMessagesQueryData(queryClient, did)
-  yield* findAllProfilesInGetConvoQueryData(queryClient, did)
+  yield* safely(() =>
+    findAllProfilesInAtmosphereActivityListQueryData(queryClient, did),
+  )
+  yield* safely(() =>
+    findAllProfilesInAtmosphereActivityFeedQueryData(queryClient, did),
+  )
+  yield* safely(() =>
+    findAllProfilesInAtmospherePublicationsQueryData(queryClient, did),
+  )
+  yield* safely(() =>
+    findAllProfilesInAtmosphereExploreQueryData(queryClient, did),
+  )
+  yield* safely(() => findAllProfilesInListMembersQueryData(queryClient, did))
+  yield* safely(() =>
+    findAllProfilesInMyBlockedAccountsQueryData(queryClient, did),
+  )
+  yield* safely(() =>
+    findAllProfilesInMyMutedAccountsQueryData(queryClient, did),
+  )
+  yield* safely(() => findAllProfilesInPostLikedByQueryData(queryClient, did))
+  yield* safely(() =>
+    findAllProfilesInPostRepostedByQueryData(queryClient, did),
+  )
+  yield* safely(() => findAllProfilesInPostQuotesQueryData(queryClient, did))
+  yield* safely(() => findAllProfilesInProfileQueryData(queryClient, did))
+  yield* safely(() =>
+    findAllProfilesInProfileFollowersQueryData(queryClient, did),
+  )
+  yield* safely(() =>
+    findAllProfilesInProfileFollowsQueryData(queryClient, did),
+  )
+  yield* safely(() =>
+    findAllProfilesInSuggestedOnboardingUsersQueryData(queryClient, did),
+  )
+  yield* safely(() =>
+    findAllProfilesInSuggestedUsersForDiscoverQueryData(queryClient, did),
+  )
+  yield* safely(() =>
+    findAllProfilesInSuggestedUsersForExploreQueryData(queryClient, did),
+  )
+  yield* safely(() =>
+    findAllProfilesInSuggestedUsersForSeeMoreQueryData(queryClient, did),
+  )
+  yield* safely(() =>
+    findAllProfilesInSuggestedFollowsQueryData(queryClient, did),
+  )
+  yield* safely(() => findAllProfilesInActorSearchQueryData(queryClient, did))
+  yield* safely(() => findAllProfilesInListConvosQueryData(queryClient, did))
+  yield* safely(() =>
+    findAllProfilesInListConvoRequestsQueryData(queryClient, did),
+  )
+  yield* safely(() => findAllProfilesInFeedsQueryData(queryClient, did))
+  yield* safely(() => findAllProfilesInPostThreadV2QueryData(queryClient, did))
+  yield* safely(() =>
+    findAllProfilesInKnownFollowersQueryData(queryClient, did),
+  )
+  yield* safely(() =>
+    findAllProfilesInExploreFeedPreviewsQueryData(queryClient, did),
+  )
+  yield* safely(() =>
+    findAllProfilesInActivitySubscriptionsQueryData(queryClient, did),
+  )
+  yield* safely(() => findAllProfilesInNotifsQueryData(queryClient, did))
+  yield* safely(() =>
+    findAllProfilesInContactMatchesQueryData(queryClient, did),
+  )
+  yield* safely(() => findAllProfilesInMessagesQueryData(queryClient, did))
+  yield* safely(() => findAllProfilesInGetConvoQueryData(queryClient, did))
 }
