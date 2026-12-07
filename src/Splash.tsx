@@ -18,6 +18,7 @@ import {scheduleOnRN} from 'react-native-worklets'
 import {Image} from 'expo-image'
 import * as SplashScreen from 'expo-splash-screen'
 
+import {BAT_HEIGHT, BAT_PATH, BAT_VIEWBOX, BAT_WIDTH} from '#/lib/delve/batLogo'
 import {atoms as a, useBreakpoints} from '#/alf'
 // @ts-expect-error
 import splashImagePointer from '../assets/delvetown/splash.png'
@@ -30,20 +31,20 @@ const darkSplashImageUri = RNImage.resolveAssetSource(
 )!.uri
 
 /**
- * The cave mouth from the splash art. It fills with the app's background and
- * grows past the screen edges, so opening the app reads as stepping inside.
+ * Delvetown's bat. It fades in over the sage splash in the app's own
+ * background colour, then grows past the screen edges to open onto the app.
  */
 export const Logo = forwardRef(function LogoImpl(props: SvgProps, ref) {
   const width = 1000
-  const height = width * 1.15
+  const height = width * (BAT_HEIGHT / BAT_WIDTH)
   return (
     <Svg
       fill="none"
       // @ts-expect-error it's fiiiiine
       ref={ref}
-      viewBox="0 0 100 115"
+      viewBox={BAT_VIEWBOX}
       style={[{width, height}, props.style]}>
-      <Path fill={props.fill || '#fff'} d="M0 115V50a50 50 0 0 1 100 0v65Z" />
+      <Path fill={props.fill || '#fff'} d={BAT_PATH} />
     </Svg>
   )
 })
@@ -172,7 +173,7 @@ export function Splash(props: React.PropsWithChildren<Props>) {
     AccessibilityInfo.isReduceMotionEnabled().then(setReduceMotion)
   }, [])
 
-  // the app's own background, so the cave mouth opens onto it
+  // the app's own background, so the bat opens onto it
   const logoBg = isDarkMode ? '#1D1E19' : '#F5EEE4'
 
   return (
@@ -189,7 +190,7 @@ export function Splash(props: React.PropsWithChildren<Props>) {
             a.absolute,
             a.inset_0,
             // The splash PNGs contain partially transparent pixels.
-            {backgroundColor: isDarkMode ? '#1D1E19' : '#5E796B'},
+            {backgroundColor: isDarkMode ? '#324138' : '#5E796B'},
             splashAnimation,
           ]}>
           <Image

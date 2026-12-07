@@ -19,7 +19,9 @@ module.exports = function (_config) {
   const APP_ID = 'io.github.cmyksoda.delvetown'
   const APP_GROUP = `group.${APP_ID}`
   const SAGE = '#5e796b'
-  const SAGE_DARK = '#1d1e19'
+  const SAGE_DARK = '#324138' // the dark splash, behind a bat in the app's dark background
+  const SAGE_DEEP = '#3f5348'
+  const CREAM = '#f5eee4' // delve.town's background, behind the bat icon
 
   /**
    * Uses built-in Expo env vars
@@ -207,7 +209,7 @@ module.exports = function (_config) {
         adaptiveIcon: {
           foregroundImage: './assets/delvetown/android-foreground.png',
           monochromeImage: './assets/delvetown/android-monochrome.png',
-          backgroundColor: SAGE,
+          backgroundColor: CREAM,
         },
         package: APP_ID,
         blockedPermissions: ['android.permission.ACCESS_FINE_LOCATION'],
@@ -238,7 +240,7 @@ module.exports = function (_config) {
         name: 'Delvetown',
         shortName: 'Delvetown',
         themeColor: SAGE,
-        backgroundColor: SAGE,
+        backgroundColor: CREAM,
       },
       updates: {
         enabled: UPDATES_ENABLED,
@@ -458,8 +460,8 @@ module.exports = function (_config) {
               image: './assets/delvetown/splash-logo.png',
               imageWidth: 102, // even division of 306px
               dark: {
-                backgroundColor: SAGE_DARK,
-                image: './assets/delvetown/splash-logo.png',
+                backgroundColor: SAGE_DEEP,
+                image: './assets/delvetown/splash-logo-dark.png',
                 imageWidth: 102,
               },
             },

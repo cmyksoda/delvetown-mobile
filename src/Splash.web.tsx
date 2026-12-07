@@ -5,12 +5,13 @@
  */
 
 import {useEffect, useRef, useState} from 'react'
-import Svg, {Circle, Path, Rect} from 'react-native-svg'
+import Svg, {Path} from 'react-native-svg'
 
+import {BAT_HEIGHT, BAT_PATH, BAT_VIEWBOX, BAT_WIDTH} from '#/lib/delve/batLogo'
 import {atoms as a, flattenToCSS} from '#/alf'
 
 const size = 100
-const ratio = 121 / 124
+const ratio = BAT_HEIGHT / BAT_WIDTH
 
 export function Splash({
   isReady,
@@ -81,39 +82,12 @@ export function Splash({
             // to compensate for the `top: -50px` below
             {transformOrigin: 'center calc(50% - 50px)'},
           ])}>
-          {/* a lantern in a cave mouth, as in public/index.html */}
+          {/* Delvetown's bat, as in public/index.html */}
           <Svg
             fill="none"
-            viewBox="0 0 124 121"
+            viewBox={BAT_VIEWBOX}
             style={[a.relative, {width: size, height: size * ratio, top: -50}]}>
-            <Path fill="#5E796B" d="M12 115V50a50 50 0 0 1 100 0v65Z" />
-            <Path fill="#2E2A1C" d="M23 115V50a39 39 0 0 1 78 0v65Z" />
-            <Circle
-              cx={62}
-              cy={53.4}
-              r={5.85}
-              fill="none"
-              stroke="#B9832A"
-              strokeWidth={2.6}
-            />
-            <Rect
-              x={54.2}
-              y={55}
-              width={15.6}
-              height={3.9}
-              rx={1.5}
-              fill="#B9832A"
-            />
-            <Circle cx={62} cy={70.3} r={13} fill="#B9832A" />
-            <Circle cx={62} cy={72.8} r={5.46} fill="#E8BE6E" />
-            <Rect
-              x={0}
-              y={109.5}
-              width={124}
-              height={11}
-              rx={5.5}
-              fill="#5E796B"
-            />
+            <Path fill="#5E796B" d={BAT_PATH} />
           </Svg>
         </div>
       )}

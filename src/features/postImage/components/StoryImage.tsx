@@ -7,6 +7,7 @@ import {moderatePost, type ModerationDecision} from '@bsky/sdk/moderation'
 import {RichText as RichTextAPI} from '@bsky/sdk/richtext'
 import {Trans, useLingui} from '@lingui/react/macro'
 
+import {DELVE_SAGE} from '#/lib/delve/batLogo'
 import {convertCdnPreset} from '#/lib/media/util'
 import {createSanitizedDisplayName} from '#/lib/moderation/create-sanitized-display-name'
 import {
@@ -92,7 +93,6 @@ function useCardColors(sky: StorySky): CardColors {
     outline: 'rgba(255,255,255,0.16)',
   }
 }
-const BLUE = '#0560FF'
 
 /*
  * Areas Instagram's story UI covers, kept clear of the card and logo: the
@@ -1267,11 +1267,11 @@ function StoryQuote({
   )
 }
 
-/** The blue butterfly in the card's top right. */
+/** Delvetown's bat in the card's top right. */
 function Butterfly() {
   return (
     <View style={[a.absolute, {top: 18, right: 18, zIndex: 2}]}>
-      <Logomark width={64 / 3} fill={BLUE} />
+      <Logomark width={64 / 3} fill={DELVE_SAGE} />
     </View>
   )
 }
