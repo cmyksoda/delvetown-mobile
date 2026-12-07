@@ -105,6 +105,31 @@ export function computeAgeAssuranceState({
   }
 
   /*
+   * Delvetown: where the AppView's age assurance config names no region for
+   * the user, the app falls back to Bluesky's own rule that every account
+   * must declare a birthdate. Delvetown asks for none when someone joins, and
+   * its PDS refuses the birthdate the app would save from a password sign-in
+   * ("Personal details require PDS full access"), so that rule locks members
+   * out for good. Here an account that has declared no age gets in, like on
+   * delve.town; `computeAgeAssuranceFlags` still keeps adult content off
+   * until it declares 18 or over. A declared age under the minimum, and every
+   * region the config does name, keep the rules below.
+   */
+  if (
+    !isAARequired &&
+    otherRequiredDataStatus === 'success' &&
+    metadata?.declaredAge === undefined
+  ) {
+    return {
+      lastInitiatedAt: state?.lastInitiatedAt,
+      status: state?.status
+        ? parseStatusFromString(state.status)
+        : AgeAssuranceStatus.Unknown,
+      access: AgeAssuranceAccess.Full,
+    }
+  }
+
+  /*
    * Otherwise, we need to compute the access based on the latest data. For
    * accounts with an accurate birthdate, our default fallback rules should
    * ensure correct access.

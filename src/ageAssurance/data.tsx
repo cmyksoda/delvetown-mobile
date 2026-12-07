@@ -8,6 +8,7 @@ import {persistQueryClient} from '@tanstack/react-query-persist-client'
 import debounce from 'lodash.debounce'
 
 import {isRetryableRequestError, networkRetry} from '#/lib/async/retry'
+import {isDeclaredHuman18Plus} from '#/lib/delve/membership'
 import {createPersistedQueryStorage} from '#/lib/persisted-query-storage'
 import {getAge} from '#/lib/strings/time'
 import {
@@ -384,6 +385,12 @@ async function getOtherRequiredData({
       data.birthdate = getBirthdateStringFromAge(16)
     } else if (prefs.declaredAge?.isOverAge13) {
       data.birthdate = getBirthdateStringFromAge(13)
+    } else if (await isDeclaredHuman18Plus(accountClient)) {
+      /*
+       * Delvetown keeps no birthdate. Members declare "Human, 18 or older"
+       * when they join, which counts as a declared age of 18.
+       */
+      data.birthdate = getBirthdateStringFromAge(18)
     }
   }
 

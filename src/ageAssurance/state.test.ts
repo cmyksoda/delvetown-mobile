@@ -45,7 +45,7 @@ describe('computeAgeAssuranceState', () => {
     })
   })
 
-  it('computes access after a successful response without a birthdate', () => {
+  it('lets in an account without a birthdate where no region applies', () => {
     expect(
       computeAgeAssuranceState({
         hasSession: true,
@@ -56,6 +56,47 @@ describe('computeAgeAssuranceState', () => {
       }),
     ).toMatchObject({
       status: AgeAssuranceStatus.Unknown,
+      access: AgeAssuranceAccess.Full,
+    })
+  })
+
+  it('still blocks a declared age under the minimum where no region applies', () => {
+    expect(
+      computeAgeAssuranceState({
+        hasSession: true,
+        geolocation,
+        config: {regions: []},
+        metadata: {birthdate: '2020-01-01T00:00:00.000Z', declaredAge: 6},
+        otherRequiredDataStatus: 'success',
+      }),
+    ).toMatchObject({
+      access: AgeAssuranceAccess.None,
+    })
+  })
+
+  it('keeps the rules of a configured region for an account without a birthdate', () => {
+    expect(
+      computeAgeAssuranceState({
+        hasSession: true,
+        geolocation: {countryCode: 'AA', regionCode: undefined},
+        config: {
+          regions: [
+            {
+              countryCode: 'AA',
+              minAccessAge: 13,
+              rules: [
+                {
+                  $type: 'app.bsky.ageassurance.defs#configRegionRuleDefault',
+                  access: 'none',
+                },
+              ],
+            },
+          ],
+        },
+        metadata: {birthdate: undefined},
+        otherRequiredDataStatus: 'success',
+      }),
+    ).toMatchObject({
       access: AgeAssuranceAccess.None,
     })
   })
