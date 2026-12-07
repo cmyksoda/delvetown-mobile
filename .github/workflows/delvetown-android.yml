@@ -1,6 +1,7 @@
 name: Android app
 
-# Builds an installable Delvetown APK for 64-bit Android phones. It is signed
+# Builds an installable Delvetown APK for 64-bit Android phones (and x86_64,
+# for emulators and some Chromebooks), then opens it on an emulator. It is signed
 # with React Native's standard test key, so each new build installs over the
 # last one. Download it from the run's Artifacts.
 on:
@@ -59,7 +60,12 @@ jobs:
         run: pnpm expo prebuild --platform android --clean --no-install
       - name: 🏗️ Build the APK
         working-directory: android
-        run: ./gradlew :app:assembleRelease -PreactNativeArchitectures=arm64-v8a --no-daemon --stacktrace
+        run: ./gradlew :app:assembleRelease -PreactNativeArchitectures=arm64-v8a,x86_64 --no-daemon --stacktrace
+      - name: 🔎 Check the APK
+        run: |
+          aapt2=$(ls "$ANDROID_HOME"/build-tools/*/aapt2 | sort -V | tail -n 1)
+          "$aapt2" dump badging android/app/build/outputs/apk/release/app-release.apk \
+            | grep -E "^(package|application-label|native-code|sdkVersion|targetSdkVersion):"
       - name: 📦 Name the APK
         run: |
           mkdir -p out
@@ -70,3 +76,71 @@ jobs:
           name: delvetown-android
           path: out/*.apk
           retention-days: 30
+
+  try:
+    name: Try it on an emulator
+    needs: apk
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: ⬇️ Get the APK
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: delvetown-android
+          path: apk
+      - name: Turn on KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Start an emulator
+        run: |
+          image='system-images;android-34;google_apis;x86_64'
+          tools="$ANDROID_HOME/cmdline-tools/latest/bin"
+          yes | "$tools/sdkmanager" --install emulator platform-tools "$image" > "$RUNNER_TEMP/sdk.log" || { tail -n 50 "$RUNNER_TEMP/sdk.log"; exit 1; }
+          echo no | "$tools/avdmanager" create avd -n pixel -k "$image" -d pixel_6
+          nohup "$ANDROID_HOME/emulator/emulator" -avd pixel -no-window -no-audio -no-boot-anim -no-snapshot \
+            -gpu swiftshader_indirect -memory 4096 > "$RUNNER_TEMP/emulator.log" 2>&1 &
+          adb="$ANDROID_HOME/platform-tools/adb"
+          "$adb" wait-for-device
+          for i in $(seq 1 120); do
+            [ "$("$adb" shell getprop sys.boot_completed | tr -d '\r')" = 1 ] && break
+            sleep 5
+          done
+          [ "$("$adb" shell getprop sys.boot_completed | tr -d '\r')" = 1 ] || { tail -n 50 "$RUNNER_TEMP/emulator.log"; exit 1; }
+          echo "Emulator is up."
+      # Opens Delvetown signed out, which loads the public Town feed, and
+      # checks it is still running a minute later.
+      - name: 🔎 Open Delvetown
+        run: |
+          adb="$ANDROID_HOME/platform-tools/adb"
+          pkg=io.github.cmyksoda.delvetown
+          "$adb" install -r apk/*.apk
+          "$adb" logcat -c
+          "$adb" shell monkey -p "$pkg" -c android.intent.category.LAUNCHER 1 > /dev/null
+          sleep 75
+          "$adb" logcat -d > "$RUNNER_TEMP/logcat.txt"
+          echo "--- crashes and JavaScript messages ---"
+          grep -E "FATAL EXCEPTION|AndroidRuntime|ReactNativeJS" "$RUNNER_TEMP/logcat.txt" | tail -n 80 || true
+          echo "--- text on screen ---"
+          if "$adb" shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1 && "$adb" pull /sdcard/ui.xml "$RUNNER_TEMP/ui.xml" > /dev/null 2>&1; then
+            python3 - "$RUNNER_TEMP/ui.xml" <<'EOF'
+          import sys, xml.etree.ElementTree as ET
+          seen = []
+          for node in ET.parse(sys.argv[1]).iter('node'):
+              for key in ('text', 'content-desc'):
+                  value = ' '.join((node.get(key) or '').split())
+                  if value and value not in seen:
+                      seen.append(value)
+          for value in seen[:50]:
+              print(value[:80])
+          print(f'({len(seen)} pieces of text)')
+          EOF
+          else
+            echo "Couldn't read the screen."
+          fi
+          if [ -z "$("$adb" shell pidof "$pkg" | tr -d '\r')" ]; then
+            echo "::error::Delvetown closed within a minute of opening."
+            exit 1
+          fi
+          echo "Delvetown is still running a minute after opening."

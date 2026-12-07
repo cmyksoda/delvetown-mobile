@@ -21,7 +21,8 @@ permissions:
 jobs:
   build:
     name: Build for ${{ matrix.target }}
-    runs-on: macos-26
+    # The Xcode 27 image, as upstream uses, on GitHub's standard Mac runners.
+    runs-on: xcode-27
     timeout-minutes: 180
     strategy:
       fail-fast: false
@@ -92,3 +93,31 @@ jobs:
           name: delvetown-ios-${{ matrix.target == 'device' && 'sideload' || 'simulator' }}
           path: out/*
           retention-days: 30
+      # Opens the simulator build and checks it is still running a minute later.
+      - name: 🔎 Try it in the simulator
+        if: ${{ matrix.target == 'simulator' }}
+        run: |
+          app="build/Build/Products/Release-iphonesimulator/$SCHEME.app"
+          bundle=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$app/Info.plist")
+          exe=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$app/Info.plist")
+          udid=$(xcrun simctl list devices available -j | python3 -c '
+          import json, sys
+          devices = json.load(sys.stdin)["devices"]
+          print(next(d["udid"] for runtime, ds in devices.items() if "iOS" in runtime for d in ds if d["name"].startswith("iPhone")))')
+          echo "Opening $bundle on simulator $udid"
+          xcrun simctl boot "$udid"
+          xcrun simctl bootstatus "$udid" -b > /dev/null
+          xcrun simctl install "$udid" "$app"
+          xcrun simctl launch "$udid" "$bundle"
+          sleep 60
+          echo "--- errors the app logged ---"
+          xcrun simctl spawn "$udid" log show --last 2m --style compact --predicate "process == \"$exe\" AND messageType == error" 2>/dev/null | tail -n 40 || true
+          if xcrun simctl spawn "$udid" launchctl list | grep -q "UIKitApplication:$bundle"; then
+            echo "Delvetown is still running a minute after opening."
+          else
+            echo "::error::Delvetown closed within a minute of opening."
+            for f in $(ls -t ~/Library/Logs/DiagnosticReports/ 2>/dev/null | grep -i "$exe" | head -n 1); do
+              head -n 80 ~/Library/Logs/DiagnosticReports/"$f"
+            done
+            exit 1
+          fi
