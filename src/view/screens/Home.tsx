@@ -236,7 +236,7 @@ function HomeScreenReady({
                 displayName: 'Following',
                 uri: TIMELINE_SAVED_FEED.value,
               },
-              {displayName: 'Discover', uri: DISCOVER_FEED_URI},
+              {displayName: 'Town', uri: DISCOVER_FEED_URI},
             ]}
           />
         )
