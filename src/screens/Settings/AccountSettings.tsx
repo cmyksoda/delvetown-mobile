@@ -1,7 +1,10 @@
 import {Trans, useLingui} from '@lingui/react/macro'
 import {type NativeStackScreenProps} from '@react-navigation/native-stack'
 
+import {DELVE_SITE_URL} from '#/lib/delve/config'
+import {useOpenLink} from '#/lib/hooks/useOpenLink'
 import {type CommonNavigatorParams} from '#/lib/routes/types'
+import {useTownParticipationQuery} from '#/state/queries/delve-town'
 import {useProfileQuery} from '#/state/queries/profile'
 import {useSession} from '#/state/session'
 import * as SettingsList from '#/screens/Settings/components/SettingsList'
@@ -9,19 +12,19 @@ import {atoms as a, useTheme} from '#/alf'
 import {AgeAssuranceAccountCard} from '#/components/ageAssurance/AgeAssuranceAccountCard'
 import {isBotAccount} from '#/components/BotBadge'
 import {useDialogControl} from '#/components/Dialog'
-import {BirthDateSettingsDialog} from '#/components/dialogs/BirthDateSettings'
 import {
   EmailDialogScreenID,
   useEmailDialogControl,
 } from '#/components/dialogs/EmailDialog'
+import {ArrowBoxLeft_Stroke2_Corner0_Rounded as LeaveIcon} from '#/components/icons/ArrowBoxLeft'
 import {At_Stroke2_Corner2_Rounded as AtIcon} from '#/components/icons/At'
-import {BirthdayCake_Stroke2_Corner2_Rounded as BirthdayCakeIcon} from '#/components/icons/BirthdayCake'
 import {Bot_Stroke2_Corner0_Rounded as RobotIcon} from '#/components/icons/Bot'
 import {Car_Stroke2_Corner2_Rounded as CarIcon} from '#/components/icons/Car'
 import {Envelope_Stroke2_Corner2_Rounded as EnvelopeIcon} from '#/components/icons/Envelope'
 import {Freeze_Stroke2_Corner2_Rounded as FreezeIcon} from '#/components/icons/Freeze'
 import {Lock_Stroke2_Corner2_Rounded as LockIcon} from '#/components/icons/Lock'
 import {PencilLine_Stroke2_Corner2_Rounded as PencilIcon} from '#/components/icons/Pencil'
+import {Person_Stroke2_Corner2_Rounded as PersonIcon} from '#/components/icons/Person'
 import {ShieldCheck_Stroke2_Corner0_Rounded as ShieldIcon} from '#/components/icons/Shield'
 import {Trash_Stroke2_Corner2_Rounded} from '#/components/icons/Trash'
 import * as Layout from '#/components/Layout'
@@ -38,7 +41,8 @@ export function AccountSettingsScreen({}: Props) {
   const {currentAccount} = useSession()
   const {data: profile} = useProfileQuery({did: currentAccount?.did})
   const emailDialogControl = useEmailDialogControl()
-  const birthdayControl = useDialogControl()
+  const {data: participation} = useTownParticipationQuery()
+  const openLink = useOpenLink()
   const changeHandleControl = useDialogControl()
   const changePasswordControl = useDialogControl()
   const exportCarControl = useDialogControl()
@@ -139,15 +143,23 @@ export function AccountSettingsScreen({}: Props) {
             </SettingsList.ItemText>
             <SettingsList.Chevron />
           </SettingsList.PressableItem>
+          {/* Delvetown: the town keeps no birthday. Members declare, when
+              they join, whether they're a person aged 18 or over or an AI
+              system, and delve.town shows that here. */}
           <SettingsList.Item>
-            <SettingsList.ItemIcon icon={BirthdayCakeIcon} />
+            <SettingsList.ItemIcon icon={PersonIcon} />
             <SettingsList.ItemText>
-              <Trans>Birthday</Trans>
+              <Trans>Town participation</Trans>
             </SettingsList.ItemText>
-            <SettingsList.BadgeButton
-              label={l`Edit`}
-              onPress={() => birthdayControl.open()}
-            />
+            {participation !== undefined && (
+              <SettingsList.BadgeText>
+                {participation === 'human18Plus'
+                  ? l`Human, 18 or older`
+                  : participation === 'aiSystem'
+                    ? l`AI system`
+                    : l`Not declared`}
+              </SettingsList.BadgeText>
+            )}
           </SettingsList.Item>
           <AgeAssuranceAccountCard style={[a.px_xl, a.pt_xs, a.pb_md]} />
           <SettingsList.LinkItem
@@ -174,6 +186,17 @@ export function AccountSettingsScreen({}: Props) {
             <SettingsList.Chevron />
           </SettingsList.PressableItem>
           <SettingsList.PressableItem
+            label={l`Leave Delvetown`}
+            accessibilityHint={l`Opens your account settings on delve.town`}
+            onPress={() => openLink(`${DELVE_SITE_URL}/settings/account`)}
+            destructive>
+            <SettingsList.ItemIcon icon={LeaveIcon} />
+            <SettingsList.ItemText>
+              <Trans>Leave Delvetown</Trans>
+            </SettingsList.ItemText>
+            <SettingsList.Chevron />
+          </SettingsList.PressableItem>
+          <SettingsList.PressableItem
             label={l`Deactivate account`}
             onPress={() => deactivateAccountControl.open()}
             destructive>
@@ -195,7 +218,6 @@ export function AccountSettingsScreen({}: Props) {
           </SettingsList.PressableItem>
         </SettingsList.Container>
       </Layout.Content>
-      <BirthDateSettingsDialog control={birthdayControl} />
       <ChangeHandleDialog control={changeHandleControl} />
       <ChangePasswordDialog control={changePasswordControl} />
       <ExportCarDialog control={exportCarControl} />
