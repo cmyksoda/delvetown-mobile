@@ -18,7 +18,7 @@ module.exports = function (_config) {
    */
   const APP_ID = 'io.github.cmyksoda.delvetown'
   const APP_GROUP = `group.${APP_ID}`
-  const SAGE = '#5e796b'
+  const SAGE = '#708b7d'
   // delve.town's loading screen, for the splash and app icon. Light mode is a
   // sage bat (#708b7d) on cream, dark mode a dark sage bat (#424f44) on
   // near-black; the bats are drawn into the images.

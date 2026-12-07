@@ -6,42 +6,48 @@ import {
 } from '@bsky.app/alf'
 
 /**
- * Delvetown's look: warm cream and olive neutrals with a sage accent, in
- * place of Bluesky's blue-grey and blue. The dark themes are the same scale
- * read backwards, so `contrast_1000` is the dark background.
+ * Delvetown's look, taken from delve.town: cream (#F4ECE0) with near-black
+ * text (#14130A), olive for secondary text and icons, and a sage accent
+ * (#708B7D). The dark themes are the same scale read backwards, so
+ * `contrast_1000` is the dark background, as on delve.town.
  */
 const DELVE_SAGE = {
   primary_25: '#F3F6F4',
   primary_50: '#E6EDE9',
-  primary_100: '#CDDBD3',
-  primary_200: '#ADC3B7',
-  primary_300: '#8EAA9B',
-  primary_400: '#749082',
-  primary_500: '#5E796B',
-  primary_600: '#4E6659',
-  primary_700: '#3F5348',
-  primary_800: '#324138',
-  primary_900: '#25302A',
-  primary_950: '#1C241F',
-  primary_975: '#141A16',
+  primary_100: '#CFDCD5',
+  primary_200: '#B4C7BC',
+  primary_300: '#9AB2A5',
+  primary_400: '#849E90',
+  primary_500: '#708B7D',
+  primary_600: '#5E796B',
+  primary_700: '#4E6659',
+  primary_800: '#3F5348',
+  primary_900: '#324138',
+  primary_950: '#25302A',
+  primary_975: '#1C241F',
 } satisfies Partial<Palette>
 
+/**
+ * Sampled from delve.town: background (0), dividers (100), post icons (500),
+ * handles and secondary text (700) and text (1000); the steps between are
+ * blended.
+ */
 const DELVE_CREAM = {
-  contrast_0: '#F5EEE4',
-  contrast_25: '#EFE7DB',
-  contrast_50: '#E9E0D2',
-  contrast_100: '#DDD2C1',
-  contrast_200: '#CBBEA9',
-  contrast_300: '#B6A88F',
-  contrast_400: '#9B8D72',
-  contrast_500: '#7F7256',
-  contrast_600: '#675C45',
-  contrast_700: '#524936',
-  contrast_800: '#3F3A2D',
-  contrast_900: '#302D24',
-  contrast_950: '#2A2922',
-  contrast_975: '#24241E',
-  contrast_1000: '#1D1E19',
+  contrast_0: '#F4ECE0',
+  contrast_25: '#F0E7D8',
+  contrast_50: '#EBE2D1',
+  contrast_100: '#E2D7C2',
+  contrast_200: '#D2C5A7',
+  contrast_300: '#C2B38C',
+  contrast_400: '#B2A172',
+  contrast_500: '#A28F57',
+  contrast_600: '#8A7A4A',
+  contrast_700: '#71663D',
+  contrast_800: '#524A2C',
+  contrast_900: '#332F1B',
+  contrast_950: '#242112',
+  contrast_975: '#1C1A0E',
+  contrast_1000: '#14130A',
 } satisfies Partial<Palette>
 
 const DELVE_PALETTE: Palette = {
