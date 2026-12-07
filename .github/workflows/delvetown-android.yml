@@ -1,0 +1,72 @@
+name: Android app
+
+# Builds an installable Delvetown APK for 64-bit Android phones. It is signed
+# with React Native's standard test key, so each new build installs over the
+# last one. Download it from the run's Artifacts.
+on:
+  push:
+    branches: [duet]
+    paths-ignore: ['**.md', 'docs/**']
+  workflow_dispatch:
+
+concurrency:
+  group: '${{ github.workflow }}-${{ github.ref }}'
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  apk:
+    name: Build APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    env:
+      EAS_BUILD_PLATFORM: android
+      EXPO_PUBLIC_ENV: production
+      EXPO_NO_GIT_STATUS: '1'
+      EXPO_NO_TELEMETRY: '1'
+    steps:
+      - name: ⬇️ Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - name: 🔧 Install node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: package.json
+          cache: pnpm
+      - name: ☕️ Install Java
+        uses: actions/setup-java@77dd5b2ce225ea11469928ac317850245a74ae78 # v6.2.0
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: ⚙️ Install dependencies
+        run: pnpm install --frozen-lockfile
+      - name: 🔤 Compile translations
+        run: pnpm intl:build
+      # Same as upstream: the runner image lacks the NDK React Native pins.
+      - name: Install the Android NDK
+        run: |
+          ndk_version=$(sed -n 's/^ndkVersion = "\(.*\)"$/\1/p' node_modules/react-native/gradle/libs.versions.toml)
+          echo "Installing NDK $ndk_version"
+          if ! "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "ndk;$ndk_version" < <(yes) > "$RUNNER_TEMP/sdkmanager.log"; then
+            cat "$RUNNER_TEMP/sdkmanager.log"
+            exit 1
+          fi
+      - name: 🏗️ Generate the Android project
+        run: pnpm expo prebuild --platform android --clean --no-install
+      - name: 🏗️ Build the APK
+        working-directory: android
+        run: ./gradlew :app:assembleRelease -PreactNativeArchitectures=arm64-v8a --no-daemon --stacktrace
+      - name: 📦 Name the APK
+        run: |
+          mkdir -p out
+          cp android/app/build/outputs/apk/release/app-release.apk "out/Delvetown-${GITHUB_SHA::7}.apk"
+      - name: ⬆️ Upload the APK
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: delvetown-android
+          path: out/*.apk
+          retention-days: 30

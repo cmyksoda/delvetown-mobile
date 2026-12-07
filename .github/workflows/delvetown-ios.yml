@@ -1,0 +1,94 @@
+name: iPhone app
+
+# Builds two things, both unsigned, from the Run's Artifacts:
+#  - delvetown-ios-sideload: an .ipa to sign and install with a sideloading
+#    tool (AltStore, SideStore or Sideloadly) and a free Apple ID.
+#  - delvetown-ios-simulator: the app for the iOS Simulator, or for an online
+#    simulator service that takes a simulator build.
+on:
+  push:
+    branches: [duet]
+    paths-ignore: ['**.md', 'docs/**']
+  workflow_dispatch:
+
+concurrency:
+  group: '${{ github.workflow }}-${{ github.ref }}'
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build for ${{ matrix.target }}
+    runs-on: macos-26
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [device, simulator]
+    env:
+      EAS_BUILD_PLATFORM: ios
+      EXPO_PUBLIC_ENV: production
+      EXPO_NO_GIT_STATUS: '1'
+      EXPO_NO_TELEMETRY: '1'
+    steps:
+      - name: ⬇️ Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - name: 🔧 Install node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: package.json
+          cache: pnpm
+      - uses: maxim-lobanov/setup-xcode@ed7a3b1fda3918c0306d1b724322adc0b8cc0a90 # v1.7.0
+        with:
+          xcode-version: latest-stable
+      - name: ⚙️ Install dependencies
+        run: pnpm install --frozen-lockfile
+      - name: 🔤 Compile translations
+        run: pnpm intl:build
+      - name: 🏗️ Generate the Xcode project
+        run: pnpm expo prebuild --platform ios --clean
+      - name: 🏗️ Build
+        env:
+          TARGET: ${{ matrix.target }}
+        run: |
+          set -o pipefail
+          workspace=$(ls -d ios/*.xcworkspace | head -n1)
+          scheme=$(basename "$workspace" .xcworkspace)
+          echo "Building $scheme from $workspace for $TARGET"
+          if [ "$TARGET" = "simulator" ]; then
+            sdk=iphonesimulator; destination='generic/platform=iOS Simulator'
+          else
+            sdk=iphoneos; destination='generic/platform=iOS'
+          fi
+          xcodebuild build \
+            -workspace "$workspace" -scheme "$scheme" -configuration Release \
+            -sdk "$sdk" -destination "$destination" -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            | tee "$RUNNER_TEMP/xcodebuild.log" | grep -E "error:|warning: .*deprecated|\*\* BUILD" || true
+          grep -q "\*\* BUILD SUCCEEDED \*\*" "$RUNNER_TEMP/xcodebuild.log" || { tail -n 200 "$RUNNER_TEMP/xcodebuild.log"; exit 1; }
+          echo "SCHEME=$scheme" >> "$GITHUB_ENV"
+      - name: 📦 Package
+        env:
+          TARGET: ${{ matrix.target }}
+        run: |
+          mkdir -p out
+          short=${GITHUB_SHA::7}
+          if [ "$TARGET" = "simulator" ]; then
+            ditto -c -k --keepParent "build/Build/Products/Release-iphonesimulator/$SCHEME.app" "out/Delvetown-simulator-$short.zip"
+          else
+            mkdir -p Payload
+            cp -R "build/Build/Products/Release-iphoneos/$SCHEME.app" Payload/
+            zip -qry "out/Delvetown-unsigned-$short.ipa" Payload
+          fi
+          ls -la out
+      - name: ⬆️ Upload
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: delvetown-ios-${{ matrix.target == 'device' && 'sideload' || 'simulator' }}
+          path: out/*
+          retention-days: 30
