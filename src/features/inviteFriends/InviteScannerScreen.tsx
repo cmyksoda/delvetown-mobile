@@ -46,9 +46,9 @@ export function InviteScannerScreen() {
       const url = result.data?.trim()
       if (!url) return
 
-      // Match bsky.app/profile/{handle} URLs (with or without https://).
+      // Match delve.town/profile/{handle} URLs (with or without https://).
       const profileMatch = url.match(
-        /^(?:https?:\/\/)?bsky\.app\/profile\/([^/?#]+)/i,
+        /^(?:https?:\/\/)?delve\.town\/profile\/([^/?#]+)/i,
       )
       if (!profileMatch) {
         ax.metric('invite:scanner:scanned', {result: 'invalidQr'})

@@ -1,10 +1,13 @@
 export function parseLinkingUrl(url: string): URL {
   /*
-   * Hack: add a third slash to bluesky:// urls so that `URL.host` is empty and
-   * `URL.pathname` has the full path.
+   * Hack: add a third slash to app scheme urls (delvetown://, and bluesky://
+   * from older links) so that `URL.host` is empty and `URL.pathname` has the
+   * full path.
    */
-  if (url.startsWith('bluesky://') && !url.startsWith('bluesky:///')) {
-    url = url.replace('bluesky://', 'bluesky:///')
+  for (const scheme of ['delvetown://', 'bluesky://']) {
+    if (url.startsWith(scheme) && !url.startsWith(`${scheme}/`)) {
+      url = url.replace(scheme, `${scheme}/`)
+    }
   }
   return new URL(url)
 }

@@ -73,13 +73,13 @@ describe('createComposerState', () => {
 
     expect(state.thread.posts[0].embed.quote).toEqual({
       type: 'link',
-      uri: 'https://bsky.app/profile/did:plc:alice/post/3kquote',
+      uri: 'https://delve.town/profile/did:plc:alice/post/3kquote',
     })
   })
 
   it('prefers initQuoteUri over a post link in initText', () => {
     const state = createComposerState({
-      initText: 'look https://bsky.app/profile/bob.test/post/3kother',
+      initText: 'look https://delve.town/profile/bob.test/post/3kother',
       initMention: undefined,
       initImageUris: undefined,
       initQuoteUri: quoteUri,
@@ -87,7 +87,7 @@ describe('createComposerState', () => {
     })
 
     expect(state.thread.posts[0].embed.quote?.uri).toBe(
-      'https://bsky.app/profile/did:plc:alice/post/3kquote',
+      'https://delve.town/profile/did:plc:alice/post/3kquote',
     )
   })
 })

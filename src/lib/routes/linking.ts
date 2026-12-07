@@ -27,10 +27,24 @@ const NATIVE_LINK_ACTION_CONFIG = {
   screens: {HomeTab: {initialRouteName: 'Home'}},
 }
 
+/**
+ * Where the web build lives when it isn't at a site's root, such as
+ * `/delvetown-mobile` on GitHub Pages. Set at build time; empty means the root.
+ */
+const WEB_BASE_PATH_SETTING: string =
+  process.env.EXPO_PUBLIC_WEB_BASE_PATH || ''
+const WEB_BASE_PATH = IS_NATIVE ? '' : WEB_BASE_PATH_SETTING.replace(/\/+$/, '')
+
+function stripWebBasePath(path: string): string {
+  if (!WEB_BASE_PATH || !path.startsWith(WEB_BASE_PATH)) return path
+  const rest = path.slice(WEB_BASE_PATH.length)
+  if (rest === '') return '/'
+  return rest.startsWith('/') || rest.startsWith('?') ? rest : path
+}
+
 export const LINKING = {
-  // TODO figure out what we are going to use
-  // note: `bluesky://` is what is used in app.config.js
-  prefixes: ['bsky://', 'bluesky://', 'https://bsky.app'],
+  // note: `delvetown://` is what is used in app.config.js
+  prefixes: ['delvetown://', 'https://delve.town', 'bsky://', 'bluesky://'],
 
   getPathFromState(state: State) {
     // find the current node in the navigation tree
@@ -39,14 +53,14 @@ export const LINKING = {
     // build the path
     const route = router.matchName(node.name)
     if (typeof route === 'undefined') {
-      return '/' // default to home
+      return `${WEB_BASE_PATH}/` // default to home
     }
-    return route.build((node.params || {}) as RouteParams)
+    return WEB_BASE_PATH + route.build((node.params || {}) as RouteParams)
   },
 
   getStateFromPath(rawPath: string) {
     // `useIntentHandler` has already logged a click from the widget
-    const path = stripWidgetTopicParams(rawPath)
+    const path = stripWidgetTopicParams(stripWebBasePath(rawPath))
     const [name, params] = router.matchPath(path)
 
     // Any time we receive a url that starts with `intent/` we want to ignore it here. It will be handled in the

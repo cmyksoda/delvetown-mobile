@@ -12,6 +12,14 @@ describe('parseLinkingUrl', () => {
     expect(urlp.pathname).toBe('/intent/age-assurance')
   })
 
+  it('should correctly parse delvetown:// URLs', () => {
+    const urlp = parseLinkingUrl('delvetown://intent/compose?text=hello')
+    expect(urlp.protocol).toBe('delvetown:')
+    expect(urlp.host).toBe('')
+    expect(urlp.pathname).toBe('/intent/compose')
+    expect(urlp.searchParams.get('text')).toBe('hello')
+  })
+
   it('should correctly parse standard URLs', () => {
     const url =
       'https://bsky.app/intent/age-assurance?result=success&actorDid=did:example:123'

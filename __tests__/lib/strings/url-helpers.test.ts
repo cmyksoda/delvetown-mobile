@@ -185,31 +185,31 @@ describe('getChatInviteCodeFromUrl', () => {
   type Case = [string, string | undefined]
 
   const cases: Case[] = [
-    ['https://bsky.app/chat/abcdefg', 'abcdefg'],
-    ['https://bsky.app/chat/abcdefghij', 'abcdefghij'],
+    ['https://delve.town/chat/abcdefg', 'abcdefg'],
+    ['https://delve.town/chat/abcdefghij', 'abcdefghij'],
     // http is not recognized as a bsky.app url
-    ['http://bsky.app/chat/abcdefg', undefined],
-    ['https://bsky.app/chat/abcdefg?utm=foo', 'abcdefg'],
-    ['https://bsky.app/chat/abcdefg#section', 'abcdefg'],
+    ['http://delve.town/chat/abcdefg', undefined],
+    ['https://delve.town/chat/abcdefg?utm=foo', 'abcdefg'],
+    ['https://delve.town/chat/abcdefg#section', 'abcdefg'],
     ['/chat/abcdefg', 'abcdefg'],
     ['/chat/abcdefg?utm=foo', 'abcdefg'],
     ['/chat/abcdefg#section', 'abcdefg'],
 
     // too short
-    ['https://bsky.app/chat/abcdef', undefined],
+    ['https://delve.town/chat/abcdef', undefined],
     ['/chat/abcdef', undefined],
     // too long
-    ['https://bsky.app/chat/abcdefghijk', undefined],
+    ['https://delve.town/chat/abcdefghijk', undefined],
     ['/chat/abcdefghijk', undefined],
     // invalid characters
-    ['https://bsky.app/chat/abc-def', undefined],
+    ['https://delve.town/chat/abc-def', undefined],
     ['/chat/abc def', undefined],
     // trailing path
-    ['https://bsky.app/chat/abcdefg/extra', undefined],
+    ['https://delve.town/chat/abcdefg/extra', undefined],
     ['/chat/abcdefg/extra', undefined],
     // wrong path
     ['https://bsky.app/profile/abcdefg', undefined],
-    ['https://bsky.app/chat', undefined],
+    ['https://delve.town/chat', undefined],
     // wrong host
     ['https://example.com/chat/abcdefg', undefined],
     // not a url, not a path
