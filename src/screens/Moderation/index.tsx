@@ -5,6 +5,7 @@ import {plural} from '@lingui/core/macro'
 import {Trans, useLingui} from '@lingui/react/macro'
 
 import {UNREAD_NOTIFICATION_CAP} from '#/lib/constants'
+import {DELVE_UNSUPPORTED} from '#/lib/delve/config'
 import {getLabelingServiceTitle, isAppLabeler} from '#/lib/moderation'
 import {
   type CommonNavigatorParams,
@@ -283,23 +284,26 @@ export function ModerationScreenInner({
             </Admonition.Admonition>
           </View>
         )}
-      <Link
-        label={l`View your moderation inbox`}
-        testID="moderationInboxBtn"
-        to="/moderation/inbox"
-        style={[a.mb_2xl, a.rounded_md, a.overflow_hidden]}>
-        {state => (
-          <SubItem
-            title={l`Moderation inbox`}
-            icon={Inbox}
-            badge={unreadCountQuery.data?.unreadCounts.total}
-            style={[
-              t.atoms.bg_contrast_25,
-              (state.hovered || state.pressed) && [t.atoms.bg_contrast_50],
-            ]}
-          />
-        )}
-      </Link>
+      {/* Delvetown: no moderation inbox, as on delve.town. */}
+      {!DELVE_UNSUPPORTED.moderationInbox && (
+        <Link
+          label={l`View your moderation inbox`}
+          testID="moderationInboxBtn"
+          to="/moderation/inbox"
+          style={[a.mb_2xl, a.rounded_md, a.overflow_hidden]}>
+          {state => (
+            <SubItem
+              title={l`Moderation inbox`}
+              icon={Inbox}
+              badge={unreadCountQuery.data?.unreadCounts.total}
+              style={[
+                t.atoms.bg_contrast_25,
+                (state.hovered || state.pressed) && [t.atoms.bg_contrast_50],
+              ]}
+            />
+          )}
+        </Link>
+      )}
       <Text
         style={[
           a.text_md,

@@ -9,6 +9,7 @@ import {
 } from '@tanstack/react-query'
 
 import {MOD_PROXY_SERVICE} from '#/lib/constants'
+import {DELVE_UNSUPPORTED} from '#/lib/delve/config'
 import {isNetworkError} from '#/lib/strings/errors'
 import {matchXrpcError} from '#/lib/xrpc-error'
 import {logger} from '#/logger'
@@ -251,7 +252,7 @@ export function useModerationInboxUnreadCountQuery() {
         {service: MOD_PROXY_SERVICE},
       ),
     staleTime: STALE.SECONDS.THIRTY,
-    enabled: hasSession && !!did,
+    enabled: hasSession && !!did && !DELVE_UNSUPPORTED.moderationInbox,
   })
 }
 
