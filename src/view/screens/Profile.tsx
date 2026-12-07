@@ -10,6 +10,10 @@ import {Trans} from '@lingui/react/macro'
 import {useFocusEffect, useNavigation} from '@react-navigation/native'
 import {useQueryClient} from '@tanstack/react-query'
 
+import {
+  DELVE_PROFILE_STARTER_PACKS,
+  DELVE_UNSUPPORTED,
+} from '#/lib/delve/config'
 import {useOpenComposer} from '#/lib/hooks/useOpenComposer'
 import {useRequireEmailVerification} from '#/lib/hooks/useRequireEmailVerification'
 import {useSetTitle} from '#/lib/hooks/useSetTitle'
@@ -251,12 +255,15 @@ function ProfileScreenLoaded({
   // Reply deep links must work without a session so crawlers can index reply-heavy profiles.
   const showRepliesTab = hasSession || tab === 'replies'
   const showMediaTab = !hasLabeler
-  const showVideosTab = !hasLabeler
+  // Delvetown: the town runs no video service, and delve.town shows no
+  // Videos or Starter Packs tabs.
+  const showVideosTab = !hasLabeler && !DELVE_UNSUPPORTED.video
   const showLikesTab = isMe
   const feedGenCount = profile.associated?.feedgens || 0
   const showFeedsTab = isMe || feedGenCount > 0
   const starterPackCount = profile.associated?.starterPacks || 0
-  const showStarterPacksTab = isMe || starterPackCount > 0
+  const showStarterPacksTab =
+    DELVE_PROFILE_STARTER_PACKS && (isMe || starterPackCount > 0)
   // subtract starterpack count from list count, since starterpacks are a type of list
   const listCount = (profile.associated?.lists || 0) - starterPackCount
   // Lists are public, so direct links can bypass the logged-in-only tab visibility.

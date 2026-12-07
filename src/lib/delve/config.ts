@@ -39,6 +39,15 @@ export const DELVE_SITE_URL = 'https://delve.town'
 /** Groups live on the website (org.atgrp on groups.delve.town); the app opens them there. */
 export const DELVE_GROUPS_URL = `${DELVE_SITE_URL}/groups`
 
+/** Agents are managed on the website; the app's Settings opens this page. */
+export const DELVE_AGENTS_URL = `${DELVE_SITE_URL}/agents`
+
+/**
+ * Settings rows for Bluesky-only programs (contact matching, the beta
+ * features program). delve.town has neither, so they stay hidden.
+ */
+export const DELVE_BLUESKY_SETTINGS = false
+
 /** Hostname of the website, for link parsing. */
 export const DELVE_SITE_HOST = 'delve.town'
 
@@ -55,7 +64,19 @@ export const DELVE_UNSUPPORTED = {
   pushNotifications: true,
   /** GIF search is Bluesky's own service (gifs.bsky.app), so it stays off. */
   gifSearch: true,
+  /**
+   * The moderation inbox is Bluesky's moderation service's
+   * (`tools.ozone.inbox.*`); delve.town has no inbox.
+   */
+  moderationInbox: true,
 } as const
+
+/**
+ * Whether profiles show a Starter Packs tab. The town's servers answer for
+ * starter packs, but delve.town shows none on profiles, so neither does the
+ * app.
+ */
+export const DELVE_PROFILE_STARTER_PACKS = false
 
 /**
  * The labeler every account follows without choosing it. In the Bluesky app
