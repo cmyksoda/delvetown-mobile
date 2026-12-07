@@ -54,9 +54,8 @@ export const Login = ({
   )
 
   const [error, setError] = useState('')
-  const [serviceUrl, setServiceUrl] = useState(
-    requestedAccount?.service || DEFAULT_SERVICE,
-  )
+  /** Delvetown accounts all live on Delvetown's own server. */
+  const serviceUrl = DEFAULT_SERVICE
   const [initialHandle, setInitialHandle] = useState(
     requestedAccount?.handle || '',
   )
@@ -79,9 +78,6 @@ export const Login = ({
   } = useServiceQuery(serviceUrl)
 
   const onSelectAccount = (account?: SessionAccount) => {
-    if (account?.service) {
-      setServiceUrl(account.service)
-    }
     setInitialHandle(account?.handle || '')
     gotoForm(Forms.Login)
   }
@@ -147,13 +143,11 @@ export const Login = ({
       content = (
         <LoginForm
           error={error}
-          serviceUrl={serviceUrl}
           serviceDescription={serviceDescription}
           initialHandle={initialHandle}
           setError={setError}
           onAttemptFailed={onAttemptFailed}
           onAttemptSuccess={onAttemptSuccess}
-          setServiceUrl={setServiceUrl}
           onPressBack={goBack}
           onPressForgotPassword={onPressForgotPassword}
           onPressRetryConnect={() => void refetchService()}
@@ -182,7 +176,6 @@ export const Login = ({
           serviceUrl={serviceUrl}
           serviceDescription={serviceDescription}
           setError={setError}
-          setServiceUrl={setServiceUrl}
           onPressBack={goBack}
           onEmailSent={() => gotoForm(Forms.SetNewPassword)}
         />

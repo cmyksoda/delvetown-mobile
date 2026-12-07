@@ -1,5 +1,5 @@
-import {useCallback, useState} from 'react'
-import {Keyboard, View} from 'react-native'
+import {useState} from 'react'
+import {View} from 'react-native'
 import {Trans, useLingui} from '@lingui/react/macro'
 import * as EmailValidator from 'email-validator'
 
@@ -9,7 +9,6 @@ import {logger} from '#/logger'
 import {atoms as a, useTheme, web} from '#/alf'
 import {Admonition} from '#/components/Admonition'
 import {Button, ButtonIcon, ButtonText} from '#/components/Button'
-import {HostingProvider} from '#/components/forms/HostingProvider'
 import * as TextField from '#/components/forms/TextField'
 import {At_Stroke2_Corner0_Rounded as At} from '#/components/icons/At'
 import {Loader} from '#/components/Loader'
@@ -25,7 +24,6 @@ export const ForgotPasswordForm = ({
   serviceUrl,
   serviceDescription,
   setError,
-  setServiceUrl,
   onPressBack,
   onEmailSent,
 }: {
@@ -33,7 +31,6 @@ export const ForgotPasswordForm = ({
   serviceUrl: string
   serviceDescription: ServiceDescription | undefined
   setError: (v: string) => void
-  setServiceUrl: (v: string) => void
   onPressBack: () => void
   onEmailSent: () => void
 }) => {
@@ -41,10 +38,6 @@ export const ForgotPasswordForm = ({
   const [isProcessing, setIsProcessing] = useState<boolean>(false)
   const [email, setEmail] = useState<string>('')
   const {t: l} = useLingui()
-
-  const onPressSelectService = useCallback(() => {
-    Keyboard.dismiss()
-  }, [])
 
   const onPressNext = async () => {
     if (!EmailValidator.validate(email)) {
@@ -79,16 +72,6 @@ export const ForgotPasswordForm = ({
     <FormContainer
       testID="forgotPasswordForm"
       titleText={<Trans>Reset password</Trans>}>
-      <View>
-        <TextField.LabelText>
-          <Trans>Hosting provider</Trans>
-        </TextField.LabelText>
-        <HostingProvider
-          serviceUrl={serviceUrl}
-          onSelectServiceUrl={setServiceUrl}
-          onOpenDialog={onPressSelectService}
-        />
-      </View>
       <View>
         <TextField.LabelText>
           <Trans>Email address</Trans>
