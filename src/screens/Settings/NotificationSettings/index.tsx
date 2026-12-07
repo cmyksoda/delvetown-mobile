@@ -1,10 +1,12 @@
 import {useEffect} from 'react'
 import {Linking, View} from 'react-native'
+import {applicationId} from 'expo-application'
 import * as Notification from 'expo-notifications'
 import {Trans, useLingui} from '@lingui/react/macro'
 import {useQuery, useQueryClient} from '@tanstack/react-query'
 
 import {useAppState} from '#/lib/appState'
+import {DELVE_UNSUPPORTED} from '#/lib/delve/config'
 import {
   type CommonNavigatorParams,
   type NativeStackScreenProps,
@@ -52,7 +54,9 @@ export function NotificationSettingsScreen({}: Props) {
   const queryClient = useQueryClient()
   const {data: settings, isError} = useNotificationSettingsQuery()
   const {data: chatSettings, isError: chatError} =
-    useChatNotificationSettingsQuery()
+    useChatNotificationSettingsQuery({
+      enabled: !DELVE_UNSUPPORTED.directMessages,
+    })
 
   const likeDialogControl = Dialog.useDialogControl()
   const followDialogControl = Dialog.useDialogControl()
@@ -106,7 +110,7 @@ export function NotificationSettingsScreen({}: Props) {
             [
               {
                 key: 'android.provider.extra.APP_PACKAGE',
-                value: 'xyz.blueskyweb.app',
+                value: applicationId ?? 'io.github.cmyksoda.delvetown',
               },
             ],
           )
@@ -132,19 +136,23 @@ export function NotificationSettingsScreen({}: Props) {
       </Layout.Header.Outer>
       <Layout.Content>
         <SettingsList.Container>
-          {permissions && !permissions.granted && (
-            <>
-              <SettingsList.PressableItem
-                label={l`Enable push notifications`}
-                onPress={() => void onRequestPermissions()}>
-                <SettingsList.ItemIcon icon={HapticIcon} />
-                <SettingsList.ItemText>
-                  <Trans>Enable push notifications</Trans>
-                </SettingsList.ItemText>
-              </SettingsList.PressableItem>
-              <SettingsList.Divider />
-            </>
-          )}
+          {/* Delvetown: the town sends no push notifications yet, so there's
+              nothing to turn on, as on delve.town. */}
+          {!DELVE_UNSUPPORTED.pushNotifications &&
+            permissions &&
+            !permissions.granted && (
+              <>
+                <SettingsList.PressableItem
+                  label={l`Enable push notifications`}
+                  onPress={() => void onRequestPermissions()}>
+                  <SettingsList.ItemIcon icon={HapticIcon} />
+                  <SettingsList.ItemText>
+                    <Trans>Enable push notifications</Trans>
+                  </SettingsList.ItemText>
+                </SettingsList.PressableItem>
+                <SettingsList.Divider />
+              </>
+            )}
           {isError && (
             <View style={[a.px_lg, a.pb_md]}>
               <Admonition type="error">
@@ -258,40 +266,47 @@ export function NotificationSettingsScreen({}: Props) {
                 showSkeleton={!settings}
               />
             </SettingsList.PressableItem>
-            <SettingsList.PressableItem
-              label={l`Settings for notifications for new messages`}
-              onPress={chatDialogControl.open}
-              contentContainerStyle={[a.align_start]}>
-              <SettingsList.ItemIcon icon={MessageIcon} />
-              <ItemTextWithSubtitle
-                titleText={<Trans>New messages</Trans>}
-                subtitleText={
-                  chatError ? (
-                    <Trans>Failed to load notification settings.</Trans>
-                  ) : (
-                    <SettingPreview preference={chatSettings?.chat} />
-                  )
-                }
-                showSkeleton={!chatSettings && !chatError}
-              />
-            </SettingsList.PressableItem>
-            <SettingsList.PressableItem
-              label={l`Settings for notifications for new message requests`}
-              onPress={chatRequestDialogControl.open}
-              contentContainerStyle={[a.align_start]}>
-              <SettingsList.ItemIcon icon={EnvelopeIcon} />
-              <ItemTextWithSubtitle
-                titleText={<Trans>New message requests</Trans>}
-                subtitleText={
-                  chatError ? (
-                    <Trans>Failed to load notification settings.</Trans>
-                  ) : (
-                    <SettingPreview preference={chatSettings?.chatRequest} />
-                  )
-                }
-                showSkeleton={!chatSettings && !chatError}
-              />
-            </SettingsList.PressableItem>
+            {/* Delvetown: no chat, so no message notifications. */}
+            {!DELVE_UNSUPPORTED.directMessages && (
+              <>
+                <SettingsList.PressableItem
+                  label={l`Settings for notifications for new messages`}
+                  onPress={chatDialogControl.open}
+                  contentContainerStyle={[a.align_start]}>
+                  <SettingsList.ItemIcon icon={MessageIcon} />
+                  <ItemTextWithSubtitle
+                    titleText={<Trans>New messages</Trans>}
+                    subtitleText={
+                      chatError ? (
+                        <Trans>Failed to load notification settings.</Trans>
+                      ) : (
+                        <SettingPreview preference={chatSettings?.chat} />
+                      )
+                    }
+                    showSkeleton={!chatSettings && !chatError}
+                  />
+                </SettingsList.PressableItem>
+                <SettingsList.PressableItem
+                  label={l`Settings for notifications for new message requests`}
+                  onPress={chatRequestDialogControl.open}
+                  contentContainerStyle={[a.align_start]}>
+                  <SettingsList.ItemIcon icon={EnvelopeIcon} />
+                  <ItemTextWithSubtitle
+                    titleText={<Trans>New message requests</Trans>}
+                    subtitleText={
+                      chatError ? (
+                        <Trans>Failed to load notification settings.</Trans>
+                      ) : (
+                        <SettingPreview
+                          preference={chatSettings?.chatRequest}
+                        />
+                      )
+                    }
+                    showSkeleton={!chatSettings && !chatError}
+                  />
+                </SettingsList.PressableItem>
+              </>
+            )}
             <SettingsList.PressableItem
               label={l`Settings for notifications for everything else`}
               onPress={miscDialogControl.open}
@@ -378,10 +393,12 @@ export function NotificationSettingsScreen({}: Props) {
           <Trans>Get notifications when people repost your reposts.</Trans>
         }
       />
-      <ChatNotificationDialogs
-        chatControl={chatDialogControl}
-        chatRequestControl={chatRequestDialogControl}
-      />
+      {!DELVE_UNSUPPORTED.directMessages && (
+        <ChatNotificationDialogs
+          chatControl={chatDialogControl}
+          chatRequestControl={chatRequestDialogControl}
+        />
+      )}
       <NotificationSettingsDialog
         control={miscDialogControl}
         name="starterpackJoined"
