@@ -57,6 +57,8 @@ export class MetricsClient<M extends Record<string, any>> {
     payload: M[E],
     metadata: Record<string, any> = {},
   ) {
+    /** Delvetown: no metrics host means no metrics are queued or sent. */
+    if (!env.METRICS_API_HOST) return
     this.start()
 
     const e: Event<M> = {
