@@ -157,6 +157,37 @@ describe('translateRequest', () => {
     )
     expect(new Headers(init?.headers).get('atproto-proxy')).toBeNull()
   })
+
+  it('sends preferences to the AppView for accounts hosted elsewhere', () => {
+    for (const method of ['getPreferences', 'putPreferences']) {
+      const [input, init] = translateRequest(
+        `https://morel.us-east.host.bsky.network/xrpc/app.bsky.actor.${method}`,
+        {method: 'GET'},
+      )
+      expect(input).toBe(
+        `https://morel.us-east.host.bsky.network/xrpc/town.delve.actor.${method}`,
+      )
+      expect(new Headers(init?.headers).get('atproto-proxy')).toBe(
+        'did:web:api.delve.town#bsky_appview',
+      )
+    }
+  })
+
+  it('leaves other calls and an existing proxy header alone', () => {
+    const [, timeline] = translateRequest(
+      'https://morel.us-east.host.bsky.network/xrpc/app.bsky.feed.getTimeline',
+      {},
+    )
+    expect(new Headers(timeline?.headers).get('atproto-proxy')).toBeNull()
+
+    const [, prefs] = translateRequest(
+      'https://morel.us-east.host.bsky.network/xrpc/app.bsky.actor.getPreferences',
+      {headers: {'atproto-proxy': 'did:web:example.com#bsky_appview'}},
+    )
+    expect(new Headers(prefs?.headers).get('atproto-proxy')).toBe(
+      'did:web:example.com#bsky_appview',
+    )
+  })
 })
 
 describe('translateResponse', () => {

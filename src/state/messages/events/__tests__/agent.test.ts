@@ -150,3 +150,36 @@ describe(`#/state/messages/events/agent`, () => {
     expect(revsOf(events)).toHaveLength(LOG_PAGE_SIZE)
   })
 })
+
+describe('MessagesEventBus, dormant', () => {
+  beforeEach(() => {
+    jest.useFakeTimers()
+  })
+  afterEach(() => {
+    jest.useRealTimers()
+  })
+
+  it('never calls the chat service and never emits', async () => {
+    const call = jest.fn()
+    const bus = new MessagesEventBus({
+      chatClient: {call} as unknown as Client,
+      dormant: true,
+    })
+    const events: MessagesEventBusEvent[] = []
+    const unsubscribe = bus.on(e => events.push(e), {})
+    const release = bus.requestPollInterval(1_000)
+
+    bus.resume()
+    bus.background()
+    bus.resume()
+    await jest.advanceTimersByTimeAsync(5 * 60 * 1000)
+
+    expect(call).not.toHaveBeenCalled()
+    expect(events).toEqual([])
+    expect(bus.getLatestRev()).toBeUndefined()
+
+    release()
+    unsubscribe()
+    bus.suspend()
+  })
+})

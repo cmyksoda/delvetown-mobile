@@ -5,6 +5,12 @@ import {type chat} from '#/lexicons'
 export type MessagesEventBusParams = {
   /** The chat client, which proxies `chat.bsky.*` to the chat service. */
   chatClient: Client
+  /**
+   * A dormant bus never contacts the chat service and never emits: it exists
+   * so code that subscribes to chat events still has a bus to subscribe to on
+   * a server that runs no chat service (Delvetown).
+   */
+  dormant?: boolean
 }
 
 export enum MessagesEventBusStatus {

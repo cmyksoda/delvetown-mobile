@@ -16,7 +16,7 @@
  * "Follows and blocks").
  */
 
-import {DELVE_PDS_URL} from './config'
+import {DELVE_APPVIEW_DID, DELVE_APPVIEW_URL, DELVE_PDS_URL} from './config'
 
 export const BSKY_NS = 'app.bsky.'
 export const TOWN_NS = 'town.delve.'
@@ -33,7 +33,9 @@ export const SHARED_COLLECTIONS: ReadonlySet<string> = new Set([
 /**
  * Preferences live on the PDS for accounts Delvetown hosts, so these go
  * without the AppView proxy header there. For accounts hosted elsewhere the
- * AppView stores them, and the header stays (as at_mcp does).
+ * AppView stores them, so the call needs that header (as at_mcp does). The
+ * app reads preferences through its PDS client, which sends none, so it is
+ * added here.
  */
 const PREFERENCE_METHODS: ReadonlySet<string> = new Set([
   'town.delve.actor.getPreferences',
@@ -41,6 +43,8 @@ const PREFERENCE_METHODS: ReadonlySet<string> = new Set([
 ])
 
 const DELVE_PDS_HOST = new URL(DELVE_PDS_URL).host
+const DELVE_APPVIEW_HOST = new URL(DELVE_APPVIEW_URL).host
+const DELVE_APPVIEW_PROXY = `${DELVE_APPVIEW_DID}#bsky_appview`
 
 type Direction = 'out' | 'in'
 
@@ -219,8 +223,15 @@ export function translateRequest(
   const headers = new Headers(
     init?.headers ?? (input instanceof Request ? input.headers : undefined),
   )
-  if (PREFERENCE_METHODS.has(townMethod) && url.host === DELVE_PDS_HOST) {
-    headers.delete('atproto-proxy')
+  if (PREFERENCE_METHODS.has(townMethod)) {
+    if (url.host === DELVE_PDS_HOST) {
+      headers.delete('atproto-proxy')
+    } else if (
+      url.host !== DELVE_APPVIEW_HOST &&
+      !headers.has('atproto-proxy')
+    ) {
+      headers.set('atproto-proxy', DELVE_APPVIEW_PROXY)
+    }
   }
 
   let body = init?.body

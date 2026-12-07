@@ -37,10 +37,18 @@ export class MessagesEventBus {
   private pollInterval = DEFAULT_POLL_INTERVAL
   private requestedPollIntervals: Map<string, number> = new Map()
 
+  /** See {@link MessagesEventBusParams.dormant}. */
+  private dormant: boolean
+
   constructor(params: MessagesEventBusParams) {
     this.id = nanoid(3)
     this.chatClient = params.chatClient
+    this.dormant = params.dormant ?? false
 
+    if (this.dormant) {
+      logger.debug(`dormant: no chat service to poll`, {})
+      return
+    }
     this.init()
   }
 
@@ -120,6 +128,9 @@ export class MessagesEventBus {
   }
 
   private dispatch(action: MessagesEventBusDispatch) {
+    // A dormant bus has nothing to start, poll or recover.
+    if (this.dormant) return
+
     const prevStatus = this.status
 
     switch (this.status) {

@@ -25,8 +25,7 @@ export function MessagesEventBusProvider({
 }) {
   const {currentAccount} = useSession()
 
-  /** Delvetown runs no chat service, so the chat event bus never starts. */
-  if (!currentAccount || DELVE_UNSUPPORTED.directMessages) {
+  if (!currentAccount) {
     return (
       <MessagesEventBusContext.Provider value={null}>
         {children}
@@ -34,21 +33,31 @@ export function MessagesEventBusProvider({
     )
   }
 
+  /*
+   * Delvetown runs no chat service, so its bus is dormant: it never polls, but
+   * signed-in code that subscribes to chat events (the conversation list
+   * provider wraps the whole app) still gets a bus instead of throwing.
+   */
   return (
-    <MessagesEventBusProviderInner>{children}</MessagesEventBusProviderInner>
+    <MessagesEventBusProviderInner dormant={DELVE_UNSUPPORTED.directMessages}>
+      {children}
+    </MessagesEventBusProviderInner>
   )
 }
 
 export function MessagesEventBusProviderInner({
   children,
+  dormant = false,
 }: {
   children: React.ReactNode
+  dormant?: boolean
 }) {
   const chatClient = useChatClient()
   const [bus] = useState(
     () =>
       new MessagesEventBus({
         chatClient,
+        dormant,
       }),
   )
 
