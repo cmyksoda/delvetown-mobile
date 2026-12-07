@@ -81,13 +81,15 @@ export function Splash({
             a.justify_center,
             // to compensate for the `top: -50px` below
             {transformOrigin: 'center calc(50% - 50px)'},
+            // delve.town's loading screen
+            {backgroundColor: '#14130a'},
           ])}>
           {/* Delvetown's bat, as in public/index.html */}
           <Svg
             fill="none"
             viewBox={BAT_VIEWBOX}
             style={[a.relative, {width: size, height: size * ratio, top: -50}]}>
-            <Path fill="#5E796B" d={BAT_PATH} />
+            <Path fill="#424f44" d={BAT_PATH} />
           </Svg>
         </div>
       )}

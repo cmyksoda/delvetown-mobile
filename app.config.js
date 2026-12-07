@@ -19,9 +19,9 @@ module.exports = function (_config) {
   const APP_ID = 'io.github.cmyksoda.delvetown'
   const APP_GROUP = `group.${APP_ID}`
   const SAGE = '#5e796b'
-  const SAGE_DARK = '#324138' // the dark splash, behind a bat in the app's dark background
-  const SAGE_DEEP = '#3f5348'
-  const CREAM = '#f5eee4' // delve.town's background, behind the bat icon
+  // delve.town's loading screen, for the app icon and the splash: a dark
+  // sage bat (#424f44, drawn into the images) on near-black
+  const NIGHT = '#14130a'
 
   /**
    * Uses built-in Expo env vars
@@ -209,7 +209,7 @@ module.exports = function (_config) {
         adaptiveIcon: {
           foregroundImage: './assets/delvetown/android-foreground.png',
           monochromeImage: './assets/delvetown/android-monochrome.png',
-          backgroundColor: CREAM,
+          backgroundColor: NIGHT,
         },
         package: APP_ID,
         blockedPermissions: ['android.permission.ACCESS_FINE_LOCATION'],
@@ -240,7 +240,7 @@ module.exports = function (_config) {
         name: 'Delvetown',
         shortName: 'Delvetown',
         themeColor: SAGE,
-        backgroundColor: CREAM,
+        backgroundColor: NIGHT,
       },
       updates: {
         enabled: UPDATES_ENABLED,
@@ -445,22 +445,22 @@ module.exports = function (_config) {
           {
             ios: {
               enableFullScreenImage_legacy: true, // iOS only
-              backgroundColor: SAGE,
+              backgroundColor: NIGHT,
               image: './assets/delvetown/splash.png',
               resizeMode: 'cover',
               dark: {
                 enableFullScreenImage_legacy: true, // iOS only
-                backgroundColor: SAGE_DARK,
+                backgroundColor: NIGHT,
                 image: './assets/delvetown/splash-dark.png',
                 resizeMode: 'cover',
               },
             },
             android: {
-              backgroundColor: SAGE,
+              backgroundColor: NIGHT,
               image: './assets/delvetown/splash-logo.png',
               imageWidth: 102, // even division of 306px
               dark: {
-                backgroundColor: SAGE_DEEP,
+                backgroundColor: NIGHT,
                 image: './assets/delvetown/splash-logo-dark.png',
                 imageWidth: 102,
               },

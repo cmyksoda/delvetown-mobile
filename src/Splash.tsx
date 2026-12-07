@@ -31,9 +31,12 @@ const darkSplashImageUri = RNImage.resolveAssetSource(
 )!.uri
 
 /**
- * Delvetown's bat. It fades in over the sage splash in the app's own
- * background colour, then grows past the screen edges to open onto the app.
+ * Delvetown's bat, in delve.town's loading-screen colours: dark sage on
+ * near-black. It fades in, then grows as the splash fades onto the app.
  */
+const SPLASH_BACKGROUND = '#14130a'
+const BAT_FILL = '#424f44'
+
 export const Logo = forwardRef(function LogoImpl(props: SvgProps, ref) {
   const width = 1000
   const height = width * (BAT_HEIGHT / BAT_WIDTH)
@@ -173,9 +176,6 @@ export function Splash(props: React.PropsWithChildren<Props>) {
     AccessibilityInfo.isReduceMotionEnabled().then(setReduceMotion)
   }, [])
 
-  // the app's own background, so the bat opens onto it
-  const logoBg = isDarkMode ? '#1D1E19' : '#F5EEE4'
-
   return (
     <View style={{flex: 1}} onLayout={onLayout}>
       {isReady && (
@@ -190,7 +190,7 @@ export function Splash(props: React.PropsWithChildren<Props>) {
             a.absolute,
             a.inset_0,
             // The splash PNGs contain partially transparent pixels.
-            {backgroundColor: isDarkMode ? '#324138' : '#5E796B'},
+            {backgroundColor: SPLASH_BACKGROUND},
             splashAnimation,
           ]}>
           <Image
@@ -214,7 +214,7 @@ export function Splash(props: React.PropsWithChildren<Props>) {
               alignItems: 'center',
             },
           ]}>
-          <Logo fill={logoBg} />
+          <Logo fill={BAT_FILL} />
         </Animated.View>
       )}
     </View>
