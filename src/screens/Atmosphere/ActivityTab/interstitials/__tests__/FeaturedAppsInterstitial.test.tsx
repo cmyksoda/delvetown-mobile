@@ -219,7 +219,7 @@ it('preserves card content, links, focus, and metrics', () => {
 
   expect(screen.getByTestId('atmosphereAppsGallery')).toBeTruthy()
   expect(screen.getByText('Test app')).toBeTruthy()
-  expect(screen.getByText('42 followers on Bluesky')).toBeTruthy()
+  expect(screen.getByText('42 followers on Delvetown')).toBeTruthy()
   expect(jest.mocked(AvatarStack).mock.lastCall?.[0]).toEqual({
     profiles: app.profile!.viewer!.knownFollowers!.followers,
     size: 18,

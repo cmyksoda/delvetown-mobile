@@ -116,9 +116,9 @@ describe('AppCard', () => {
   })
 
   it.each([
-    [0, '0 followers on Bluesky'],
-    [1, '1 follower on Bluesky'],
-    [42, '42 followers on Bluesky'],
+    [0, '0 followers on Delvetown'],
+    [1, '1 follower on Delvetown'],
+    [42, '42 followers on Delvetown'],
   ])('shows the total follower count: %s', (followersCount, label) => {
     render(
       <AppCard
@@ -165,9 +165,9 @@ describe('AppCard', () => {
         size: 18,
       })
       if (followersCount != null) {
-        expect(screen.getByText('42 followers on Bluesky')).toBeTruthy()
+        expect(screen.getByText('42 followers on Delvetown')).toBeTruthy()
       } else {
-        expect(screen.queryByText(/followers? on Bluesky/)).toBeNull()
+        expect(screen.queryByText(/followers? on Delvetown/)).toBeNull()
       }
     },
   )
@@ -175,7 +175,7 @@ describe('AppCard', () => {
   it('hides the follower count when it is unavailable', () => {
     render(<AppCard metric={metric} app={app} />)
 
-    expect(screen.queryByText(/followers? on Bluesky/)).toBeNull()
+    expect(screen.queryByText(/followers? on Delvetown/)).toBeNull()
   })
 
   it('links Website to the app url', () => {
