@@ -97,17 +97,19 @@ jobs:
         run: |
           image='system-images;android-34;google_apis;x86_64'
           tools="$ANDROID_HOME/cmdline-tools/latest/bin"
-          yes | "$tools/sdkmanager" --install emulator platform-tools "$image" > "$RUNNER_TEMP/sdk.log" || { tail -n 50 "$RUNNER_TEMP/sdk.log"; exit 1; }
+          yes | timeout 900 "$tools/sdkmanager" --install emulator platform-tools "$image" > "$RUNNER_TEMP/sdk.log" || { echo "::error::Couldn't install the emulator."; tail -n 50 "$RUNNER_TEMP/sdk.log"; exit 1; }
+          echo "Emulator installed."
           echo no | "$tools/avdmanager" create avd -n pixel -k "$image" -d pixel_6
           nohup "$ANDROID_HOME/emulator/emulator" -avd pixel -no-window -no-audio -no-boot-anim -no-snapshot \
             -gpu swiftshader_indirect -memory 4096 > "$RUNNER_TEMP/emulator.log" 2>&1 &
           adb="$ANDROID_HOME/platform-tools/adb"
-          "$adb" wait-for-device
+          ls -l /dev/kvm || echo "No KVM, so the emulator will be slow."
+          timeout 600 "$adb" wait-for-device || { echo "::error::The emulator never came up."; tail -n 80 "$RUNNER_TEMP/emulator.log"; exit 1; }
           for i in $(seq 1 120); do
             [ "$("$adb" shell getprop sys.boot_completed | tr -d '\r')" = 1 ] && break
             sleep 5
           done
-          [ "$("$adb" shell getprop sys.boot_completed | tr -d '\r')" = 1 ] || { tail -n 50 "$RUNNER_TEMP/emulator.log"; exit 1; }
+          [ "$("$adb" shell getprop sys.boot_completed | tr -d '\r')" = 1 ] || { echo "::error::The emulator didn't finish starting."; tail -n 80 "$RUNNER_TEMP/emulator.log"; exit 1; }
           echo "Emulator is up."
       # Opens Delvetown signed out, which loads the public Town feed, and
       # checks it is still running a minute later.
