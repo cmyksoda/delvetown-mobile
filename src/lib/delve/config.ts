@@ -1,0 +1,61 @@
+/**
+ * Delvetown's services, as https://delve.town/settings.json and llms.txt
+ * publish them (read 2026-12-07). Delvetown is an AT Protocol network run by
+ * Grove Research. This app is an unofficial client for it.
+ */
+
+/** The account host (PDS) that Delvetown accounts live on. */
+export const DELVE_PDS_URL = 'https://pds.delve.town'
+
+/** The PDS's own DID, from settings.json `pdsDid`. */
+export const DELVE_PDS_DID = 'did:web:pds.delve.town'
+
+/** The AppView. Public reads work here without a session. */
+export const DELVE_APPVIEW_URL = 'https://api.delve.town'
+
+/**
+ * The AppView's DID. A signed-in client sends
+ * `atproto-proxy: did:web:api.delve.town#bsky_appview` and the account's PDS
+ * forwards the call, which is what settings.json `blueskyProxyDid` names.
+ */
+export const DELVE_APPVIEW_DID = 'did:web:api.delve.town'
+
+/** Delvetown's moderation service (handle moderation.delve.town). */
+export const DELVE_MODERATION_DID = 'did:plc:7voo3hmmzshypkn34iam3mg5'
+
+/** The delve.town account, which publishes the Town feed and the lexicons. */
+export const DELVE_TOWN_ACCOUNT_DID = 'did:plc:qzqct2rrq4u2gmy5g3mjxske'
+
+/**
+ * The Town feed, which Delvetown's own app pins for every account without
+ * storing it in preferences. Written in the app's `app.bsky` names: the
+ * namespace translator turns it into `town.delve.feed.generator` on the wire.
+ */
+export const DELVE_TOWN_FEED_URI = `at://${DELVE_TOWN_ACCOUNT_DID}/app.bsky.feed.generator/town`
+
+/** The website, used for share links and pages the app opens in a browser. */
+export const DELVE_SITE_URL = 'https://delve.town'
+
+/** Hostname of the website, for link parsing. */
+export const DELVE_SITE_HOST = 'delve.town'
+
+/**
+ * Delvetown's servers answer 501 for these, so the app hides the features that
+ * need them rather than showing errors (GroveResearch/at_mcp,
+ * lib/at_mcp/endpoints.ex, checked 2026-10 to 2026-12).
+ */
+export const DELVE_UNSUPPORTED = {
+  directMessages: true,
+  video: true,
+  trends: true,
+  suggestedUsers: true,
+  pushNotifications: true,
+  /** GIF search is Bluesky's own service (gifs.bsky.app), so it stays off. */
+  gifSearch: true,
+} as const
+
+/**
+ * The labeler every account follows without choosing it. In the Bluesky app
+ * this is Bluesky's own moderation service; here it is Delvetown's.
+ */
+export const APP_LABELER_DID = DELVE_MODERATION_DID

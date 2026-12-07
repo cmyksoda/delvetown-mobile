@@ -1,5 +1,7 @@
 import 'react-native-gesture-handler' // must be first
 import '#/platform/polyfills'
+// Delvetown: translate app.bsky <-> town.delve before anything captures fetch
+import '#/lib/delve/install'
 
 import {LogBox} from 'react-native'
 import {registerRootComponent} from 'expo'
