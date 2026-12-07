@@ -6,21 +6,22 @@ import {
 } from '@bsky.app/alf'
 
 /**
- * Delvetown's look, taken from delve.town: cream (#F4ECE0) with near-black
- * text (#14130A), olive for secondary text and icons, and a sage accent
- * (#708B7D). The dark themes are the same scale read backwards, so
- * `contrast_1000` is the dark background, as on delve.town.
+ * Delvetown's look, matched to delve.town in light and dark mode: cream
+ * (#F4ECE0) and near-black (#14130A), olive for secondary text and icons,
+ * and a sage accent (#708B7D). The dark themes are the same scale read
+ * backwards, which is how delve.town's own dark mode is built, so one scale
+ * gives both.
  */
 const DELVE_SAGE = {
   primary_25: '#F3F6F4',
   primary_50: '#E6EDE9',
-  primary_100: '#CFDCD5',
-  primary_200: '#B4C7BC',
-  primary_300: '#9AB2A5',
-  primary_400: '#849E90',
-  primary_500: '#708B7D',
+  primary_100: '#D3DED8',
+  primary_200: '#BECDC5',
+  primary_300: '#A9BBB1',
+  primary_400: '#94A99E', // links in dark mode
+  primary_500: '#708B7D', // the accent: buttons, tab underline, links
   primary_600: '#5E796B',
-  primary_700: '#4E6659',
+  primary_700: '#4C5E55',
   primary_800: '#3F5348',
   primary_900: '#324138',
   primary_950: '#25302A',
@@ -28,26 +29,25 @@ const DELVE_SAGE = {
 } satisfies Partial<Palette>
 
 /**
- * Sampled from delve.town: background (0), dividers (100), post icons (500),
- * handles and secondary text (700) and text (1000); the steps between are
- * blended.
+ * Each step marked "delve.town" was sampled from its light and dark mode;
+ * the rest are blended between them.
  */
 const DELVE_CREAM = {
-  contrast_0: '#F4ECE0',
-  contrast_25: '#F0E7D8',
-  contrast_50: '#EBE2D1',
-  contrast_100: '#E2D7C2',
-  contrast_200: '#D2C5A7',
-  contrast_300: '#C2B38C',
-  contrast_400: '#B2A172',
-  contrast_500: '#A28F57',
-  contrast_600: '#8A7A4A',
-  contrast_700: '#71663D',
-  contrast_800: '#524A2C',
-  contrast_900: '#332F1B',
-  contrast_950: '#242112',
-  contrast_975: '#1C1A0E',
-  contrast_1000: '#14130A',
+  contrast_0: '#F4ECE0', // delve.town: light background, dark text
+  contrast_25: '#EFE6D7',
+  contrast_50: '#EAE1D0',
+  contrast_100: '#E2D7C2', // delve.town: light dividers
+  contrast_200: '#D5C6A8',
+  contrast_300: '#C8B68D', // delve.town: dark secondary text
+  contrast_400: '#BAA56F', // delve.town: dark header icons
+  contrast_500: '#A28F57', // delve.town: post icons, both modes
+  contrast_600: '#897A4A', // delve.town: light header icons
+  contrast_700: '#71663D', // delve.town: light secondary text
+  contrast_800: '#5E5532', // delve.town: dark thread lines
+  contrast_900: '#4A4428', // delve.town: dark dividers
+  contrast_950: '#2F2C19',
+  contrast_975: '#222012',
+  contrast_1000: '#14130A', // delve.town: light text, dark background
 } satisfies Partial<Palette>
 
 const DELVE_PALETTE: Palette = {
