@@ -308,7 +308,7 @@ export function NoAccessScreen() {
             </View>
 
             <View style={[a.pt_lg, a.gap_xl, {maxWidth: 280}]}>
-              <Logo width={120} textFill={t.atoms.text.color} />
+              <Logo width={150} textFill={t.atoms.text.color} />
               <Text
                 style={[
                   a.text_sm,
