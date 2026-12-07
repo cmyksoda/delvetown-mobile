@@ -14,6 +14,7 @@ import {BottomSheetProvider} from '@bsky.app/bottom-sheet'
 import {BackgroundNotificationPreferencesProvider} from '@bsky.app/expo-background-notification-handler/src/BackgroundNotificationHandlerProvider'
 import {useLingui} from '@lingui/react/macro'
 
+import {DELVE_UNSUPPORTED} from '#/lib/delve/config'
 import {Provider as HideBottomBarBorderProvider} from '#/lib/hooks/useHideBottomBarBorder'
 import {QueryProvider} from '#/lib/react-query'
 import {ThemeProvider} from '#/lib/ThemeContext'
@@ -172,7 +173,10 @@ function InnerApp() {
                                                 <MutedThreadsProvider>
                                                   <ProgressGuideProvider>
                                                     <ServiceAccountManager>
-                                                      <TrendingTopicsWidgetSync />
+                                                      {/* Delvetown has no trends to show in the widget */}
+                                                      {!DELVE_UNSUPPORTED.trends && (
+                                                        <TrendingTopicsWidgetSync />
+                                                      )}
                                                       <EmailVerificationProvider>
                                                         <HideBottomBarBorderProvider>
                                                           <GlobalGestureEventsProvider>

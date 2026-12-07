@@ -11,6 +11,7 @@ import {
   PUBLIC_APPVIEW_DID,
   PUBLIC_STAGING_APPVIEW_DID,
 } from '#/lib/constants'
+import {DELVE_UNSUPPORTED} from '#/lib/delve/config'
 import {logger as notyLogger} from '#/lib/notifications/util'
 import {isNetworkError} from '#/lib/strings/errors'
 import {type SessionAccount, usePdsClient, useSession} from '#/state/session'
@@ -49,6 +50,7 @@ async function _registerPushToken({
     ageRestricted?: boolean
   }
 }) {
+  if (DELVE_UNSUPPORTED.pushNotifications) return
   try {
     const payload: app.bsky.notification.registerPush.$InputBody = {
       serviceDid: currentAccount.service?.includes('staging')
@@ -117,6 +119,8 @@ export function useRegisterPushToken() {
  * Retreive the device's push notification token, if permissions are granted.
  */
 async function getPushToken() {
+  // Delvetown has no push service, so the token would go nowhere
+  if (DELVE_UNSUPPORTED.pushNotifications) return
   const granted = (await Notifications.getPermissionsAsync()).granted
   notyLogger.debug(`getPushToken`, {granted})
   if (granted) {
@@ -206,6 +210,7 @@ export function useNotificationsRegistration() {
      * _after_ we've loaded their age assurance state.
      */
     if (!currentAccount) return
+    if (DELVE_UNSUPPORTED.pushNotifications) return
 
     notyLogger.debug(`useNotificationsRegistration`)
 
@@ -259,6 +264,8 @@ export function useRequestNotificationsPermission() {
   return async (
     context: 'StartOnboarding' | 'AfterOnboarding' | 'Login' | 'Home',
   ) => {
+    // no push service, so don't ask for a permission that would do nothing
+    if (DELVE_UNSUPPORTED.pushNotifications) return
     const permissions = await Notifications.getPermissionsAsync()
 
     if (
