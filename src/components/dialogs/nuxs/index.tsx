@@ -17,14 +17,8 @@ import {
 import {useProfileQuery} from '#/state/queries/profile'
 import {type SessionAccount, useSession} from '#/state/session'
 import {useOnboardingState} from '#/state/shell'
-import {
-  enabled as isGroupChatsAnnouncementEnabled,
-  GroupChatsAnnouncement,
-} from '#/components/dialogs/nuxs/GroupChatsAnnouncement'
-import {
-  enabled as isInviteFriendsAnnouncementEnabled,
-  InviteFriendsAnnouncement,
-} from '#/components/dialogs/nuxs/InviteFriendsAnnouncement'
+import {GroupChatsAnnouncement} from '#/components/dialogs/nuxs/GroupChatsAnnouncement'
+import {InviteFriendsAnnouncement} from '#/components/dialogs/nuxs/InviteFriendsAnnouncement'
 import {isSnoozed, snooze, unsnooze} from '#/components/dialogs/nuxs/snoozing'
 import {type EnabledCheckProps} from '#/components/dialogs/nuxs/utils'
 import {useAnalytics} from '#/analytics'
@@ -40,13 +34,16 @@ const queuedNuxs: {
   id: Nux
   enabled?: (props: EnabledCheckProps) => boolean
 }[] = [
+  // Delvetown: both announcements are for Bluesky features the town doesn't
+  // have (group chats, and inviting friends to join Bluesky by QR code), so
+  // neither is shown.
   {
     id: Nux.GroupChatsAnnouncement,
-    enabled: isGroupChatsAnnouncementEnabled,
+    enabled: () => false,
   },
   {
     id: Nux.InviteFriendsAnnouncement,
-    enabled: isInviteFriendsAnnouncementEnabled,
+    enabled: () => false,
   },
 ]
 
