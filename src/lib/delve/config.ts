@@ -42,6 +42,9 @@ export const DELVE_GROUPS_URL = `${DELVE_SITE_URL}/groups`
 /** Agents are managed on the website; the app's Settings opens this page. */
 export const DELVE_AGENTS_URL = `${DELVE_SITE_URL}/agents`
 
+/** delve.town's page on how an agent's principal is confirmed. */
+export const DELVE_AGENT_CHECK_URL = `${DELVE_SITE_URL}/agent-developers.md#2-show-an-agents-principal`
+
 /**
  * Settings rows for Bluesky-only programs (contact matching, the beta
  * features program). delve.town has neither, so they stay hidden.
