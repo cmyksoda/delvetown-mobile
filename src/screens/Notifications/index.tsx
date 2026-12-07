@@ -32,6 +32,7 @@ import {
 import {useUnreadNotificationsApi} from '#/state/queries/notifications/unread'
 import {useAppviewClient} from '#/state/session'
 import {useShellHeaderLayout} from '#/state/shell/shell-layout'
+import {TabBar} from '#/view/com/pager/TabBar'
 import {FAB} from '#/view/com/util/fab/FAB'
 import {
   HomeHeaderModeProvider,
@@ -39,7 +40,6 @@ import {
 } from '#/view/com/util/MainScrollProvider'
 import {PageList} from '#/screens/Notifications/components/PageList'
 import * as Pager from '#/screens/Notifications/components/PagerView'
-import {TabPills} from '#/screens/Notifications/components/TabPills'
 import {
   type RefreshReason,
   useReturnToScreen,
@@ -100,6 +100,10 @@ function NotificationsScreenInner() {
    * Home's taller header and can still hold its height.
    */
   const {height: titleHeight, onLayout: onTitleLayout} = useShellHeaderLayout()
+  /*
+   * Delvetown: delve.town has two tabs, All and Mentions, where Mentions
+   * holds replies, quotes and mentions (the "conversations" feed).
+   */
   const tabs: {key: GroupedNotificationsFeed; label: string}[] = [
     {
       key: 'all',
@@ -111,39 +115,12 @@ function NotificationsScreenInner() {
       }),
     },
     {
-      key: 'people-i-follow',
-      label: l({
-        message: 'People I follow',
-        context: 'notifications tab',
-        comment:
-          'Tab label in Notifications that shows only notifications from accounts you follow. Space is tight, so keep it as short as possible, ideally one or two words.',
-      }),
-    },
-    {
       key: 'conversations',
       label: l({
-        message: 'Replies',
+        message: 'Mentions',
         context: 'notifications tab',
         comment:
           'Tab label in Notifications that shows replies, quotes and mentions. Space is tight, so keep it as short as possible.',
-      }),
-    },
-    {
-      key: 'followers',
-      label: l({
-        message: 'Follows',
-        context: 'notifications tab',
-        comment:
-          'Tab label in Notifications that shows people who followed you. Space is tight, so keep it as short as possible.',
-      }),
-    },
-    {
-      key: 'activity',
-      label: l({
-        message: 'Post alerts',
-        context: 'notifications tab',
-        comment:
-          'Tab label in Notifications that shows new posts from accounts you get activity notifications for. Space is tight, so keep it as short as possible.',
       }),
     },
   ]
@@ -365,24 +342,19 @@ function NotificationsScreenInner() {
         loadingLatestPages={loadingLatestPages}>
         {!hasNoNotifications && (
           <Pager.TabBar>
-            {({selectedPage, selectPage, dragProgress}) => (
-              <TabPills
-                tabs={tabs}
-                selectedTab={tabs[selectedPage].key}
+            {({selectedPage, selectPage, dragProgress, dragState}) => (
+              <TabBar
+                testID="notificationsTabBar"
+                items={tabs.map(tab => tab.label)}
+                selectedPage={selectedPage}
                 dragProgress={dragProgress}
-                onSelectTab={tab => {
-                  const page = tabs.findIndex(
-                    candidate => candidate.key === tab,
-                  )
-                  // Re-pressing the current tab scrolls it to the top
-                  if (page === selectedPage) {
-                    emitSoftReset()
-                  } else {
-                    tabTaps.tap(page)
-                  }
+                dragState={dragState}
+                onSelect={page => {
+                  tabTaps.tap(page)
                   selectPage(page)
                 }}
-                contentContainerStyle={IS_WEB ? a.pb_sm : a.py_sm}
+                // Re-pressing the current tab scrolls it to the top
+                onPressSelected={() => emitSoftReset()}
               />
             )}
           </Pager.TabBar>

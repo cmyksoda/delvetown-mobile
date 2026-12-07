@@ -628,7 +628,7 @@ function EmptyMessage({
       message = l`No followers to show yet`
       break
     case 'conversations':
-      message = l`No replies to show yet`
+      message = l`No mentions to show yet`
       break
   }
 
