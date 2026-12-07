@@ -12,7 +12,7 @@ import {
 /** A fake fetch that records what was sent and answers with `reply`. */
 function recorder(reply: (url: string, init?: RequestInit) => Response) {
   const calls: {url: string; init?: RequestInit}[] = []
-  const fetchFn = (async (input: RequestInfo | URL, init?: RequestInit) => {
+  const fetchFn: typeof fetch = (input, init) => {
     const url =
       typeof input === 'string'
         ? input
@@ -20,8 +20,8 @@ function recorder(reply: (url: string, init?: RequestInit) => Response) {
           ? input.href
           : input.url
     calls.push({url, init})
-    return reply(url, init)
-  }) as typeof fetch
+    return Promise.resolve(reply(url, init))
+  }
   return {calls, fetchFn}
 }
 
@@ -109,7 +109,7 @@ describe('translateRequest', () => {
       'https://api.delve.town/xrpc/app.bsky.feed.getPostThread?uri=at%3A%2F%2Fdid%3Aplc%3Aa%2Fapp.bsky.feed.post%2F1',
       undefined,
     )
-    const url = new URL(String(input))
+    const url = new URL(input as string)
     expect(url.pathname).toBe('/xrpc/town.delve.feed.getPostThread')
     expect(url.searchParams.get('uri')).toBe(
       'at://did:plc:a/town.delve.feed.post/1',
@@ -129,7 +129,7 @@ describe('translateRequest', () => {
         }),
       },
     )
-    expect(JSON.parse(String(post?.body))).toMatchObject({
+    expect(JSON.parse(post?.body as string)).toMatchObject({
       collection: 'town.delve.feed.post',
       record: {$type: 'town.delve.feed.post'},
     })
@@ -147,7 +147,7 @@ describe('translateRequest', () => {
         body: JSON.stringify(followBody),
       },
     )
-    expect(JSON.parse(String(follow?.body))).toEqual(followBody)
+    expect(JSON.parse(follow?.body as string)).toEqual(followBody)
   })
 
   it('drops the AppView proxy header for preferences on the town PDS', () => {

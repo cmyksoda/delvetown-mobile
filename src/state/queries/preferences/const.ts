@@ -1,12 +1,11 @@
 import {DEFAULT_LABEL_SETTINGS} from '@bsky/sdk/moderation'
 
 import {DELVE_TOWN_FEED_URI} from '#/lib/delve/config'
-import {type app} from '#/lexicons'
-
 import {
   type ThreadViewPreferences,
   type UsePreferencesQueryResponse,
 } from '#/state/queries/preferences/types'
+import {type app} from '#/lexicons'
 
 /**
  * Delvetown pins its Town feed for every account without storing it in the
@@ -90,4 +89,3 @@ export const DEFAULT_LOGGED_OUT_PREFERENCES: UsePreferencesQueryResponse = {
     hiddenFeedIds: [],
   },
 }
-
