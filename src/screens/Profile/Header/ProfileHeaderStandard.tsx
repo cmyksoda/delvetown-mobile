@@ -42,6 +42,7 @@ import {useActorStatus} from '#/features/liveNow'
 import {ProfileHeaderLinks} from '#/features/profileLinks'
 import {type app} from '#/lexicons'
 import {GermButton, isGermButtonShown} from '../components/GermButton'
+import {ProfileHeaderAgentOf} from './AgentOf'
 import {ProfileHeaderDisplayName} from './DisplayName'
 import {EditProfileDialog} from './EditProfileDialog'
 import {ProfileHeaderHandle} from './Handle'
@@ -143,6 +144,7 @@ let ProfileHeaderStandard = ({
           </View>
           {!isPlaceholderProfile && !isBlockedUser && (
             <View style={a.gap_md}>
+              <ProfileHeaderAgentOf profile={profile} />
               <ProfileHeaderMetrics profile={profile} />
               {descriptionRT && !moderation.ui('profileView').blur ? (
                 <View pointerEvents="auto">
