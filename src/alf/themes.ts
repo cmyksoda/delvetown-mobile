@@ -56,14 +56,17 @@ const DELVE_PALETTE: Palette = {
   ...DELVE_SAGE,
 }
 
-/** The dim theme: the same, with a softer dark end. */
+/**
+ * The dim theme: the same, with a softer dark end. delve.town's Dim, read
+ * from its pages: background #1F1E12, raised controls #3B3720, dividers as
+ * in Dark.
+ */
 const DELVE_SUBDUED_PALETTE: Palette = {
   ...DEFAULT_SUBDUED_PALETTE,
   ...DELVE_CREAM,
-  contrast_900: '#47453A',
-  contrast_950: '#3E3D33',
-  contrast_975: '#36362D',
-  contrast_1000: '#2E2F27',
+  contrast_950: '#3B3720',
+  contrast_975: '#2D2A19',
+  contrast_1000: '#1F1E12',
   ...DELVE_SAGE,
 }
 

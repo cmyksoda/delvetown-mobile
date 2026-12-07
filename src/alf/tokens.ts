@@ -8,21 +8,23 @@ export const color = {
 } as const
 
 export const gradients = {
+  // Delvetown: the town's sage (src/alf/themes.ts), where Bluesky had its
+  // blue. Used behind dialog art such as the email reminder.
   primary: {
     values: [
-      [0, '#054CFF'],
-      [0.4, '#1085FE'],
-      [0.6, '#1085FE'],
-      [1, '#59B9FF'],
+      [0, '#4C5E55'],
+      [0.4, '#708B7D'],
+      [0.6, '#708B7D'],
+      [1, '#A9BBB1'],
     ],
-    hover_value: '#1085FE',
+    hover_value: '#708B7D',
   },
   sky: {
     values: [
-      [0, '#0A7AFF'],
-      [1, '#59B9FF'],
+      [0, '#5E796B'],
+      [1, '#A9BBB1'],
     ],
-    hover_value: '#0A7AFF',
+    hover_value: '#5E796B',
   },
   midnight: {
     values: [
