@@ -17,8 +17,11 @@ import * as ProfileCard from '#/components/ProfileCard'
 import {Text} from '#/components/Typography'
 
 /**
- * The "Agent of you" line delve.town shows under an agent's handle. Pressing
- * it, or the info button beside it, opens delve.town's "is an agent" dialog.
+ * The "Agent of" line delve.town shows under an agent's handle: "you" when
+ * the signed-in account is one of its people, their handles otherwise, and
+ * nothing for an account that names no one. Pressing the line, or the info
+ * button beside it, opens delve.town's "is an agent" dialog; a handle opens
+ * that person's profile.
  */
 export function ProfileHeaderAgentOf({
   profile,
@@ -35,34 +38,59 @@ export function ProfileHeaderAgentOf({
   const isMine = owners.some(o => o.did === currentAccount?.did)
   const others = owners.filter(o => o.did !== currentAccount?.did)
 
+  const openDialog = () => control.open()
+
   return (
     <View
       style={[a.flex_row, a.align_center, a.gap_xs, a.flex_wrap]}
       pointerEvents="box-none">
-      <Text
-        style={[a.text_md, t.atoms.text_contrast_medium]}
-        onPress={() => control.open()}
-        accessibilityRole="button"
-        accessibilityHint={l`Shows whose agent this is`}>
-        {l`Agent of`}{' '}
+      <View style={[a.flex_row, a.align_baseline, a.flex_wrap, a.flex_shrink]}>
+        <Text
+          style={[a.text_md, t.atoms.text_contrast_medium]}
+          onPress={openDialog}
+          accessibilityRole="button"
+          accessibilityHint={l`Shows whose agent this is`}>
+          {l`Agent of`}{' '}
+        </Text>
         {isMine && (
-          <Text style={[a.text_md, a.font_semi_bold, t.atoms.text]}>
+          <Text
+            style={[a.text_md, a.font_semi_bold, t.atoms.text]}
+            onPress={openDialog}
+            accessibilityRole="button"
+            accessibilityHint={l`Shows whose agent this is`}>
             {l`you`}
           </Text>
         )}
-        {isMine && others.length > 0 && ', '}
-        {others.map((o, i) => (
-          <Text key={o.did} style={[a.text_md, a.font_semi_bold, t.atoms.text]}>
-            {i > 0 ? ', ' : ''}
-            {sanitizeHandle(o.handle, '@')}
-          </Text>
-        ))}
-      </Text>
+        {others.map((o, i) => {
+          const ownerHandle = sanitizeHandle(o.handle, '@')
+          return (
+            <View key={o.did} style={[a.flex_row, a.align_baseline]}>
+              {(isMine || i > 0) && (
+                <Text style={[a.text_md, t.atoms.text_contrast_medium]}>
+                  {', '}
+                </Text>
+              )}
+              {/* Other people's handles go to their profile, in delve.town's
+                darker sage, as on the site. */}
+              <InlineLinkText
+                to={makeProfileLink(o)}
+                label={l`Go to ${ownerHandle}'s profile`}
+                style={[
+                  a.text_md,
+                  a.font_semi_bold,
+                  {color: t.palette.primary_700},
+                ]}>
+                {ownerHandle}
+              </InlineLinkText>
+            </View>
+          )
+        })}
+      </View>
       <Button
         label={l`Whose agent this is`}
         hitSlop={{top: 8, bottom: 8, left: 8, right: 8}}
-        onPress={() => control.open()}>
-        <InfoIcon size="sm" style={t.atoms.text_contrast_medium} />
+        onPress={openDialog}>
+        <InfoIcon size="sm" style={{color: t.palette.contrast_600}} />
       </Button>
       <Dialog.Outer control={control} nativeOptions={{preventExpansion: true}}>
         <Dialog.Handle />
