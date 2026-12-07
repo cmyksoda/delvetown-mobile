@@ -12,6 +12,7 @@ import {
   PersistQueryClientProvider,
 } from '@tanstack/react-query-persist-client'
 
+import {PUBLIC_BSKY_SERVICE} from '#/lib/constants'
 import {createPersistedQueryStorage} from '#/lib/persisted-query-storage'
 import {listenNetworkConfirmed, listenNetworkLost} from '#/state/events'
 import {isQueryPersisted} from '#/state/queries/util'
@@ -35,16 +36,15 @@ async function checkIsOnline(): Promise<boolean> {
     setTimeout(() => {
       controller.abort()
     }, 15e3)
-    const res = await fetch('https://public.api.bsky.app/xrpc/_health', {
+    /**
+     * Delvetown: any answer from Delvetown's AppView means the device is
+     * online. Its health route may not report a version like Bluesky's does.
+     */
+    await fetch(`${PUBLIC_BSKY_SERVICE}/xrpc/_health`, {
       cache: 'no-store',
       signal: controller.signal,
     })
-    const json = await res.json()
-    if (json.version) {
-      return true
-    } else {
-      return false
-    }
+    return true
   } catch (e) {
     return false
   }

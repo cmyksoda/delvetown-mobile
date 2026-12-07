@@ -69,7 +69,7 @@ export const LOG_DEBUG: string = process.env.EXPO_PUBLIC_LOG_DEBUG || ''
  * The DID of the Bluesky appview to proxy to
  */
 export const BLUESKY_PROXY_DID: DidString =
-  process.env.EXPO_PUBLIC_BLUESKY_PROXY_DID || 'did:web:api.bsky.app'
+  process.env.EXPO_PUBLIC_BLUESKY_PROXY_DID || 'did:web:api.delve.town'
 
 /**
  * The DID of the chat service to proxy to
@@ -84,16 +84,17 @@ export const MOD_PROXY_DID: DidString | undefined =
   process.env.EXPO_PUBLIC_MOD_PROXY_DID
 
 /**
- * Metrics API host
+ * Metrics API host. Delvetown builds send no usage metrics, so this is empty
+ * unless a build sets it on purpose.
  */
 export const METRICS_API_HOST: string =
-  process.env.EXPO_PUBLIC_METRICS_API_HOST || 'https://events.bsky.app'
+  process.env.EXPO_PUBLIC_METRICS_API_HOST || ''
 
 /**
  * Growthbook API host
  */
 export const GROWTHBOOK_API_HOST: string =
-  process.env.EXPO_PUBLIC_GROWTHBOOK_API_HOST || `${METRICS_API_HOST}/gb`
+  process.env.EXPO_PUBLIC_GROWTHBOOK_API_HOST || ''
 
 /**
  * Growthbook client key

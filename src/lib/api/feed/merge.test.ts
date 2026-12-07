@@ -1,11 +1,17 @@
 import {Platform} from 'react-native'
 import {type Client} from '@atproto/lex'
 
-import {DISCOVER_FEED_URI} from '#/lib/constants'
 import {getContentLanguages} from '#/state/preferences/languages'
 import {app} from '#/lexicons'
 import {device} from '#/storage'
 import {MergeFeedAPI} from './merge'
+
+/**
+ * A feed Bluesky owns. Delvetown's app points Discover at its own Town feed,
+ * so these tests name Bluesky's feed directly to keep covering owned feeds.
+ */
+const DISCOVER_FEED_URI =
+  'at://did:plc:z72i7hdynmk6r22z27h6tvur/app.bsky.feed.generator/whats-hot'
 
 const post = {} as app.bsky.feed.defs.FeedViewPost
 

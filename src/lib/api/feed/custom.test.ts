@@ -1,9 +1,15 @@
 import {Platform} from 'react-native'
 import {type Client} from '@atproto/lex'
 
-import {DISCOVER_FEED_URI} from '#/lib/constants'
 import {CustomFeedAPI as FollowingV2CustomFeedAPI} from '#/features/followingV2/home/api/custom'
 import {CustomFeedAPI as LegacyCustomFeedAPI} from './custom'
+
+/**
+ * A feed Bluesky owns. Delvetown's app points Discover at its own Town feed,
+ * so these tests name Bluesky's feed directly to keep covering owned feeds.
+ */
+const DISCOVER_FEED_URI =
+  'at://did:plc:z72i7hdynmk6r22z27h6tvur/app.bsky.feed.generator/whats-hot'
 
 jest.mock('#/state/preferences/languages', () => ({
   getAppLanguageAsContentLanguage: () => '',

@@ -2,9 +2,16 @@ import {Platform} from 'react-native'
 import {getCalendars} from 'expo-localization'
 import {afterEach, beforeEach, describe, expect, it, jest} from '@jest/globals'
 
-import {BSKY_FEED_OWNER_DIDS, DISCOVER_FEED_URI} from '#/lib/constants'
+import {BSKY_FEED_OWNER_DIDS} from '#/lib/constants'
 import {type UsePreferencesQueryResponse} from '#/state/queries/preferences'
 import {device} from '#/storage'
+
+/**
+ * A feed Bluesky owns. Delvetown's app points Discover at its own Town feed,
+ * so these tests name Bluesky's feed directly to keep covering owned feeds.
+ */
+const DISCOVER_FEED_URI =
+  'at://did:plc:z72i7hdynmk6r22z27h6tvur/app.bsky.feed.generator/whats-hot'
 
 jest.mock('#/env', () => ({IS_WEB: false}))
 jest.mock('#/storage', () => ({device: {get: jest.fn()}}))

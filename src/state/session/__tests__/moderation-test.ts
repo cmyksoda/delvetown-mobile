@@ -1,6 +1,7 @@
 import {type Client} from '@atproto/lex'
-import {api} from '@bsky/sdk'
 import {beforeEach, describe, expect, it, jest} from '@jest/globals'
+
+import {APP_LABELER_DID} from '#/lib/delve/config'
 
 jest.mock('#/storage', () => ({
   account: {
@@ -28,7 +29,7 @@ describe('configureModerationForAccount', () => {
     const chatClient = {setLabelers: jest.fn()} as unknown as Client
     jest
       .mocked(account.get)
-      .mockReturnValue(['did:plc:account-labeler', api.moderation.did])
+      .mockReturnValue(['did:plc:account-labeler', APP_LABELER_DID])
 
     configureModerationForAccount(
       {appviewClient, chatClient},

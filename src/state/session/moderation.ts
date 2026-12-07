@@ -1,8 +1,8 @@
 import {type Client} from '@atproto/lex'
 import {type DidString} from '@atproto/syntax'
-import {api} from '@bsky/sdk'
 
 import {IS_TEST_USER} from '#/lib/constants'
+import {APP_LABELER_DID} from '#/lib/delve/config'
 import {com} from '#/lexicons'
 import {account as accountStorage} from '#/storage'
 import {
@@ -53,7 +53,7 @@ export function applyLabelersToClient(
   subscribedDids: string[],
 ) {
   client.setLabelers(
-    subscribedDids.filter(did => did !== api.moderation.did) as DidString[],
+    subscribedDids.filter(did => did !== APP_LABELER_DID) as DidString[],
   )
 }
 
@@ -95,7 +95,7 @@ export function configureModerationForAccount(
 }
 
 function switchToBskyAppLabeler() {
-  configureGlobalAppLabelers([api.moderation.did])
+  configureGlobalAppLabelers([APP_LABELER_DID])
 }
 
 /** Resolve and install the test environment's moderation authority. */

@@ -62,7 +62,11 @@ export function makeRecordUri(
 export function toNiceDomain(url: string): string {
   try {
     const urlp = new URL(url)
+    /** Delvetown: the default host is Delvetown's, so name it that way. */
     if (`https://${urlp.host}` === BSKY_SERVICE) {
+      return 'Delvetown'
+    }
+    if (urlp.host === 'bsky.social') {
       return 'Bluesky Social'
     }
     return urlp.host ? urlp.host : url

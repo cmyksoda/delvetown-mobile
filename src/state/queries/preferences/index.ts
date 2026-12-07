@@ -32,6 +32,7 @@ import {
   DEFAULT_HOME_FEED_PREFS,
   DEFAULT_LOGGED_OUT_PREFERENCES,
   DEFAULT_THREAD_VIEW_PREFS,
+  withTownFeed,
 } from '#/state/queries/preferences/const'
 import {
   type ThreadViewPreferences,
@@ -99,7 +100,9 @@ export function usePreferencesQuery() {
          */
         const preferences: UsePreferencesQueryResponse = {
           ...res,
-          savedFeeds: res.savedFeeds.filter(f => f.type !== 'unknown'),
+          savedFeeds: withTownFeed(
+            res.savedFeeds.filter(f => f.type !== 'unknown'),
+          ),
           /**
            * Special preference, only used for following feed, previously
            * called `home`

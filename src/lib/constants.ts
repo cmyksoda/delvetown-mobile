@@ -1,23 +1,31 @@
 import {type Insets, Platform} from 'react-native'
 import {type Service} from '@atproto/lex'
-import {api} from '@bsky/sdk'
 
+import {
+  APP_LABELER_DID,
+  DELVE_TOWN_ACCOUNT_DID,
+  DELVE_TOWN_FEED_URI,
+} from '#/lib/delve/config'
 import {BLUESKY_PROXY_DID, CHAT_PROXY_DID, IS_DEV, MOD_PROXY_DID} from '#/env'
 import {type app} from '#/lexicons'
 
 export const LOCAL_DEV_SERVICE =
   Platform.OS === 'android' ? 'http://10.0.2.2:2583' : 'http://localhost:2583'
 export const STAGING_SERVICE = 'https://staging.bsky.dev'
-export const BSKY_SERVICE = 'https://bsky.social'
-export const BSKY_SERVICE_DID = 'did:web:bsky.social'
-export const PUBLIC_BSKY_SERVICE = 'https://public.api.bsky.app'
+/**
+ * Delvetown: the default host is Delvetown's PDS and the public read service
+ * is Delvetown's AppView, which serves public reads without a token.
+ */
+export const BSKY_SERVICE = 'https://pds.delve.town'
+export const BSKY_SERVICE_DID = 'did:web:pds.delve.town'
+export const PUBLIC_BSKY_SERVICE = 'https://api.delve.town'
 export const DEFAULT_SERVICE = BSKY_SERVICE
 const HELP_DESK_LANG = 'en-us'
-export const HELP_DESK_URL = `https://blueskyweb.zendesk.com/hc/${HELP_DESK_LANG}`
+export const HELP_DESK_URL = `https://delve.town/support?lang=${HELP_DESK_LANG}`
 export const CHAT_SERVICE = 'https://api.bsky.chat'
 export const EMBED_SERVICE = 'https://embed.bsky.app'
 export const EMBED_SCRIPT = `${EMBED_SERVICE}/static/embed.js`
-export const BSKY_DOWNLOAD_URL = 'https://bsky.app/download'
+export const BSKY_DOWNLOAD_URL = 'https://github.com/cmyksoda/delvetown-mobile'
 export const STARTER_PACK_DEFAULT_SIZE = 150
 export const STARTER_PACK_MAX_SIZE = 500
 export const CARD_ASPECT_RATIO = 1200 / 630
@@ -42,31 +50,25 @@ export const DISCOVER_DEBUG_DIDS: Record<string, true> = {
   'did:plc:2dzyut5lxna5ljiaasgeuffz': true, // darrin.bsky.team
 }
 
-const BASE_FEEDBACK_FORM_URL = `${HELP_DESK_URL}/requests/new`
-export function FEEDBACK_FORM_URL({
-  email,
-  handle,
-}: {
+/**
+ * Delvetown: feedback goes to Delvetown's support page. The email and handle
+ * are not put in the address, since that page has no form that reads them.
+ */
+export function FEEDBACK_FORM_URL(_: {
   email?: string
   handle?: string
 }): string {
-  let str = BASE_FEEDBACK_FORM_URL
-  if (email) {
-    str += `?tf_anonymous_requester_email=${encodeURIComponent(email)}`
-    if (handle) {
-      str += `&tf_17205412673421=${encodeURIComponent(handle)}`
-    }
-  }
-  return str
+  return 'https://delve.town/support'
 }
 
 export const MAX_DISPLAY_NAME = 64
 export const MAX_DESCRIPTION = 256
 export const MAX_PRONOUNS = 20
 
-export const MAX_GRAPHEME_LENGTH = 300
+/** Delvetown posts allow 100,000 graphemes (Bluesky allows 300). */
+export const MAX_GRAPHEME_LENGTH = 100000
 
-export const MAX_DRAFT_GRAPHEME_LENGTH = 1000
+export const MAX_DRAFT_GRAPHEME_LENGTH = 100000
 
 export const MAX_DM_GRAPHEME_LENGTH = 1000
 
@@ -89,8 +91,15 @@ export function IS_PROD_SERVICE(url?: string) {
   return url && url !== STAGING_SERVICE && !url.startsWith(LOCAL_DEV_SERVICE)
 }
 
+/**
+ * Delvetown: the app's "Discover" slot (`whats-hot`) is Delvetown's Town feed,
+ * so the logged-out home, the fallback feed and new accounts all land there.
+ * Other names point at feeds the delve.town account may publish.
+ */
 export const PROD_DEFAULT_FEED = (rkey: string) =>
-  `at://did:plc:z72i7hdynmk6r22z27h6tvur/app.bsky.feed.generator/${rkey}`
+  rkey === 'whats-hot'
+    ? DELVE_TOWN_FEED_URI
+    : `at://${DELVE_TOWN_ACCOUNT_DID}/app.bsky.feed.generator/${rkey}`
 
 export const STAGING_DEFAULT_FEED = (rkey: string) =>
   `at://did:plc:yofh3kx63drvfljkibw5zuxo/app.bsky.feed.generator/${rkey}`
@@ -169,8 +178,7 @@ export const BSKY_FEED_OWNER_DIDS = [
 export const TRENDING_DID = 'did:plc:qrz3lhbyuxbeilrc6nekdqme'
 export const TRENDING_HANDLE = 'trending.bsky.app'
 
-export const DISCOVER_FEED_URI =
-  'at://did:plc:z72i7hdynmk6r22z27h6tvur/app.bsky.feed.generator/whats-hot'
+export const DISCOVER_FEED_URI = DELVE_TOWN_FEED_URI
 export const VIDEO_FEED_URI =
   'at://did:plc:z72i7hdynmk6r22z27h6tvur/app.bsky.feed.generator/thevids'
 export const STAGING_VIDEO_FEED_URI =
@@ -248,8 +256,8 @@ export const urls = {
   },
 }
 
-export const PUBLIC_APPVIEW = 'https://api.bsky.app'
-export const PUBLIC_APPVIEW_DID = 'did:web:api.bsky.app'
+export const PUBLIC_APPVIEW = 'https://api.delve.town'
+export const PUBLIC_APPVIEW_DID = 'did:web:api.delve.town'
 export const PUBLIC_STAGING_APPVIEW_DID = 'did:web:api.staging.bsky.dev'
 
 export const DEV_ENV_APPVIEW =
@@ -288,7 +296,7 @@ export const CHAT_PROXY_SERVICE: Service = `${CHAT_PROXY_DID}#bsky_chat`
  * that labeler's creator did instead, so this is a per-call option rather than a
  * client-level one like {@link CHAT_PROXY_SERVICE}.
  */
-export const MOD_PROXY_SERVICE: Service = `${MOD_PROXY_DID || api.moderation.did}#atproto_labeler`
+export const MOD_PROXY_SERVICE: Service = `${MOD_PROXY_DID || APP_LABELER_DID}#atproto_labeler`
 
 /**
  * The notification service's proxy target, in the `did#service_id` form a lex
@@ -300,8 +308,8 @@ export const MOD_PROXY_SERVICE: Service = `${MOD_PROXY_DID || api.moderation.did
 export const NOTIF_SERVICE: Service = `${BLUESKY_PROXY_DID}#bsky_notif`
 
 export const webLinks = {
-  tos: `https://bsky.social/about/support/tos`,
-  privacy: `https://bsky.social/about/support/privacy-policy`,
-  community: `https://bsky.social/about/support/community-guidelines`,
-  communityDeprecated: `https://bsky.social/about/support/community-guidelines-deprecated`,
+  tos: `https://delve.town/support/tos`,
+  privacy: `https://delve.town/support/privacy`,
+  community: `https://delve.town/support/community-guidelines`,
+  communityDeprecated: `https://delve.town/support/community-guidelines`,
 }

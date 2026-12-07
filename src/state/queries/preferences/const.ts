@@ -1,9 +1,35 @@
 import {DEFAULT_LABEL_SETTINGS} from '@bsky/sdk/moderation'
 
+import {DELVE_TOWN_FEED_URI} from '#/lib/delve/config'
+import {type app} from '#/lexicons'
+
 import {
   type ThreadViewPreferences,
   type UsePreferencesQueryResponse,
 } from '#/state/queries/preferences/types'
+
+/**
+ * Delvetown pins its Town feed for every account without storing it in the
+ * account's preferences, so the app adds it here the same way: right after
+ * Following, or first when Following isn't pinned. An account that already
+ * saved the Town feed keeps its own entry and order.
+ */
+export const TOWN_SAVED_FEED: app.bsky.actor.defs.SavedFeed = {
+  id: 'delvetown-town',
+  type: 'feed',
+  value: DELVE_TOWN_FEED_URI,
+  pinned: true,
+}
+
+export function withTownFeed<F extends {type: string; value: string}>(
+  feeds: F[],
+): (F | typeof TOWN_SAVED_FEED)[] {
+  if (feeds.some(f => f.value === DELVE_TOWN_FEED_URI)) return feeds
+  const timeline = feeds.findIndex(f => f.type === 'timeline')
+  const next: (F | typeof TOWN_SAVED_FEED)[] = [...feeds]
+  next.splice(timeline + 1, 0, TOWN_SAVED_FEED)
+  return next
+}
 
 /**
  * More strict than our default settings for logged in users.
@@ -45,7 +71,7 @@ export const DEFAULT_LOGGED_OUT_PREFERENCES: UsePreferencesQueryResponse = {
   threadViewPrefs: DEFAULT_THREAD_VIEW_PREFS,
   userAge: 13, // TODO(pwi)
   interests: {tags: []},
-  savedFeeds: [],
+  savedFeeds: [TOWN_SAVED_FEED],
   bskyAppState: {
     queuedNudges: [],
     activeProgressGuide: undefined,
@@ -64,3 +90,4 @@ export const DEFAULT_LOGGED_OUT_PREFERENCES: UsePreferencesQueryResponse = {
     hiddenFeedIds: [],
   },
 }
+
