@@ -59,7 +59,7 @@ import {
 import {bskyTitle} from '#/lib/strings/headings'
 import {emitSoftReset} from '#/state/events'
 import {useUnreadNotifications} from '#/state/queries/notifications/unread'
-import {useSession} from '#/state/session'
+import {useMaybePdsClient, useSession, useSessionApi} from '#/state/session'
 import {useOnboardingState} from '#/state/shell'
 import {
   useLoggedOutView,
@@ -165,6 +165,7 @@ import {IS_ANDROID, IS_LIQUID_GLASS, IS_NATIVE, IS_WEB} from '#/env'
 import {HomeScreen} from '#/features/followingV2/home'
 import {InviteScannerScreen} from '#/features/inviteFriends'
 import {PostImageScreen} from '#/features/postImage'
+import {com} from '#/lexicons'
 import {router} from '#/routes'
 
 const navigationRef = createNavigationContainerRef<RootNavigatorParams>()
@@ -989,6 +990,8 @@ function RoutesContainer({
   const notyLogger = ax.logger.useChild(ax.logger.Context.Notifications)
   const theme = useColorSchemeStyle(DefaultTheme, DarkTheme)
   const {currentAccount, accounts} = useSession()
+  const pdsClient = useMaybePdsClient()
+  const {partialRefreshSession} = useSessionApi()
   const {onPressSwitchAccount} = useAccountSwitcher()
   const {setShowLoggedOut} = useLoggedOutViewControls()
   const previousScreen = useRef<string | undefined>(undefined)
@@ -1130,10 +1133,28 @@ function RoutesContainer({
     ax.metric('router:navigate', {})
 
     if (currentAccount && shouldRequestEmailConfirmation(currentAccount)) {
-      emailDialogControl.open({
-        id: EmailDialogScreenID.VerificationReminder,
-      })
-      snoozeEmailConfirmationPrompt()
+      /*
+       * Delvetown: the saved account can say the email is unconfirmed after
+       * the town has confirmed it (the flag is only as fresh as the last
+       * sign-in), so ask the server before showing the reminder. If it can't
+       * be asked, no reminder.
+       */
+      void (async () => {
+        try {
+          if (!pdsClient) return
+          const data = await pdsClient.call(com.atproto.server.getSession, {})
+          if (data.emailConfirmed) {
+            void partialRefreshSession()
+            return
+          }
+        } catch {
+          return
+        }
+        emailDialogControl.open({
+          id: EmailDialogScreenID.VerificationReminder,
+        })
+        snoozeEmailConfirmationPrompt()
+      })()
     }
 
     ax.metric('init', {
