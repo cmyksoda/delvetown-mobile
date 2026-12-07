@@ -19,8 +19,10 @@ module.exports = function (_config) {
   const APP_ID = 'io.github.cmyksoda.delvetown'
   const APP_GROUP = `group.${APP_ID}`
   const SAGE = '#5e796b'
-  // delve.town's loading screen, for the app icon and the splash: a dark
-  // sage bat (#424f44, drawn into the images) on near-black
+  // delve.town's loading screen, for the splash and app icon. Light mode is a
+  // sage bat (#708b7d) on cream, dark mode a dark sage bat (#424f44) on
+  // near-black; the bats are drawn into the images.
+  const CREAM = '#f4ece0'
   const NIGHT = '#14130a'
 
   /**
@@ -445,7 +447,7 @@ module.exports = function (_config) {
           {
             ios: {
               enableFullScreenImage_legacy: true, // iOS only
-              backgroundColor: NIGHT,
+              backgroundColor: CREAM,
               image: './assets/delvetown/splash.png',
               resizeMode: 'cover',
               dark: {
@@ -456,7 +458,7 @@ module.exports = function (_config) {
               },
             },
             android: {
-              backgroundColor: NIGHT,
+              backgroundColor: CREAM,
               image: './assets/delvetown/splash-logo.png',
               imageWidth: 102, // even division of 306px
               dark: {

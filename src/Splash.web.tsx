@@ -13,6 +13,23 @@ import {atoms as a, flattenToCSS} from '#/alf'
 const size = 100
 const ratio = BAT_HEIGHT / BAT_WIDTH
 
+/**
+ * delve.town's loading-screen colours, as in public/index.html: the theme the
+ * app last used, or the device's light or dark mode before it has one.
+ */
+function getSplashColors() {
+  let theme: string | null = null
+  try {
+    theme = window.localStorage.getItem('ALF_THEME')
+  } catch {}
+  const isDark = theme
+    ? theme !== 'light'
+    : window.matchMedia('(prefers-color-scheme: dark)').matches
+  return isDark
+    ? {background: '#14130a', bat: '#424f44'}
+    : {background: '#f4ece0', bat: '#708b7d'}
+}
+
 export function Splash({
   isReady,
   children,
@@ -20,6 +37,7 @@ export function Splash({
   isReady: boolean
 }>) {
   const [isAnimationComplete, setIsAnimationComplete] = useState(false)
+  const [splashColors] = useState(getSplashColors)
   const splashRef = useRef<HTMLDivElement>(null)
 
   // hide the static one that's baked into the HTML - gets replaced by our React version below
@@ -82,14 +100,14 @@ export function Splash({
             // to compensate for the `top: -50px` below
             {transformOrigin: 'center calc(50% - 50px)'},
             // delve.town's loading screen
-            {backgroundColor: '#14130a'},
+            {backgroundColor: splashColors.background},
           ])}>
           {/* Delvetown's bat, as in public/index.html */}
           <Svg
             fill="none"
             viewBox={BAT_VIEWBOX}
             style={[a.relative, {width: size, height: size * ratio, top: -50}]}>
-            <Path fill="#424f44" d={BAT_PATH} />
+            <Path fill={splashColors.bat} d={BAT_PATH} />
           </Svg>
         </div>
       )}

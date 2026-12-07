@@ -147,7 +147,8 @@ export type Schema = z.infer<typeof schema>
 
 export const defaults: Schema = {
   colorMode: 'system',
-  darkTheme: 'dim',
+  // Delvetown: delve.town's dark mode is near-black, like the Dark theme
+  darkTheme: 'dark',
   session: {
     accounts: [],
     currentAccount: undefined,

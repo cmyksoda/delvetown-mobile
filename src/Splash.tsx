@@ -31,11 +31,14 @@ const darkSplashImageUri = RNImage.resolveAssetSource(
 )!.uri
 
 /**
- * Delvetown's bat, in delve.town's loading-screen colours: dark sage on
- * near-black. It fades in, then grows as the splash fades onto the app.
+ * Delvetown's bat, in delve.town's loading-screen colours for the phone's
+ * light or dark mode. It fades in, then grows as the splash fades onto the
+ * app. These match the native splash in app.config.js.
  */
-const SPLASH_BACKGROUND = '#14130a'
-const BAT_FILL = '#424f44'
+const SPLASH_COLORS = {
+  light: {background: '#f4ece0', bat: '#708b7d'},
+  dark: {background: '#14130a', bat: '#424f44'},
+}
 
 export const Logo = forwardRef(function LogoImpl(props: SvgProps, ref) {
   const width = 1000
@@ -76,6 +79,7 @@ export function Splash(props: React.PropsWithChildren<Props>) {
 
   const colorScheme = useColorScheme()
   const isDarkMode = colorScheme === 'dark'
+  const splashColors = isDarkMode ? SPLASH_COLORS.dark : SPLASH_COLORS.light
 
   const logoAnimation = useAnimatedStyle(() => {
     const introScale = interpolate(intro.get(), [0, 1], [0.8, 1], 'clamp')
@@ -190,7 +194,7 @@ export function Splash(props: React.PropsWithChildren<Props>) {
             a.absolute,
             a.inset_0,
             // The splash PNGs contain partially transparent pixels.
-            {backgroundColor: SPLASH_BACKGROUND},
+            {backgroundColor: splashColors.background},
             splashAnimation,
           ]}>
           <Image
@@ -214,7 +218,7 @@ export function Splash(props: React.PropsWithChildren<Props>) {
               alignItems: 'center',
             },
           ]}>
-          <Logo fill={BAT_FILL} />
+          <Logo fill={splashColors.bat} />
         </Animated.View>
       )}
     </View>
