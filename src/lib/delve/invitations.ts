@@ -36,7 +36,10 @@ const getCodes = l.query(
 
 export type TownInviteCode = {
   code: string
-  /** Uses left. */
+  /**
+   * Uses the code allows in all, as in `com.atproto.server.defs#inviteCode`;
+   * uses left is this minus `uses.length`.
+   */
   available: number
   disabled: boolean
   createdAt?: string
@@ -60,7 +63,7 @@ export async function getTownInviteCodes(
   }))
 }
 
-/** Codes that can still be given out come first, as on delve.town. */
+/** Usable codes first and used ones last, as on delve.town. */
 export function sortInviteCodes(codes: TownInviteCode[]): TownInviteCode[] {
   return [...codes].sort((x, y) => {
     const xOpen = isInviteCodeUsable(x) ? 0 : 1
@@ -70,5 +73,12 @@ export function sortInviteCodes(codes: TownInviteCode[]): TownInviteCode[] {
 }
 
 export function isInviteCodeUsable(code: TownInviteCode): boolean {
-  return !code.disabled && code.available > 0
+  return !code.disabled && code.available > code.uses.length
+}
+
+/** "12/6/2026": the numeric US date delve.town writes under a used code. */
+export function formatInviteUseDate(iso: string): string | undefined {
+  const date = new Date(iso)
+  if (Number.isNaN(date.getTime())) return undefined
+  return `${date.getMonth() + 1}/${date.getDate()}/${date.getFullYear()}`
 }

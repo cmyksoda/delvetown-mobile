@@ -1,5 +1,5 @@
 import {useState} from 'react'
-import {Alert, LayoutAnimation, Linking, Pressable, View} from 'react-native'
+import {Alert, LayoutAnimation, Pressable, View} from 'react-native'
 import {useReducedMotion} from 'react-native-reanimated'
 import {removeNuxs} from '@bsky/sdk'
 import {moderateProfile} from '@bsky/sdk/moderation'
@@ -9,7 +9,7 @@ import {useNavigation} from '@react-navigation/native'
 import {type NativeStackScreenProps} from '@react-navigation/native-stack'
 
 import {HELP_DESK_URL, HITSLOP_10} from '#/lib/constants'
-import {DELVE_AGENTS_URL, DELVE_BLUESKY_SETTINGS} from '#/lib/delve/config'
+import {DELVE_BLUESKY_SETTINGS} from '#/lib/delve/config'
 import {isInviteCodeUsable} from '#/lib/delve/invitations'
 import {useAccountSwitcher} from '#/lib/hooks/useAccountSwitcher'
 import {useOpenLink} from '#/lib/hooks/useOpenLink'
@@ -201,12 +201,9 @@ export function SettingsScreen({}: Props) {
               <Trans>Account</Trans>
             </SettingsList.ItemText>
           </SettingsList.LinkItem>
-          {/* Delvetown: the accounts you run as agents. The town manages
-              them on delve.town, so this opens that page. */}
-          <SettingsList.PressableItem
-            label={l`Agents`}
-            accessibilityHint={l`Opens your agents on delve.town`}
-            onPress={() => openLink(DELVE_AGENTS_URL)}>
+          {/* Delvetown: the accounts you run as agents, listed in the app.
+              Creating and looking after them stays on delve.town. */}
+          <SettingsList.LinkItem to="/settings/agents" label={l`Agents`}>
             <SettingsList.ItemIcon icon={BotIcon} />
             <View style={[a.flex_1, a.gap_2xs]}>
               <SettingsList.ItemText>
@@ -216,8 +213,7 @@ export function SettingsScreen({}: Props) {
                 <Trans>You're responsible for these accounts.</Trans>
               </Text>
             </View>
-            <SettingsList.Chevron />
-          </SettingsList.PressableItem>
+          </SettingsList.LinkItem>
           <SettingsList.LinkItem
             to="/settings/privacy-and-security"
             label={l`Privacy and security`}>
@@ -309,20 +305,17 @@ export function SettingsScreen({}: Props) {
               <Trans>Languages</Trans>
             </SettingsList.ItemText>
           </SettingsList.LinkItem>
-          {/* Delvetown: Bluesky's beta program runs on Bluesky's own
-              feature-flag service, which the town doesn't use. */}
-          {DELVE_BLUESKY_SETTINGS && (
-            <SettingsList.LinkItem
-              to="/settings/beta-features"
-              label={l`Beta features`}>
-              <SettingsList.ItemIcon icon={BeakerIcon} />
-              <SettingsList.ItemText>
-                <Trans>Beta features</Trans>
-              </SettingsList.ItemText>
-            </SettingsList.LinkItem>
-          )}
+          <SettingsList.LinkItem
+            to="/settings/beta-features"
+            label={l`Beta features`}>
+            <SettingsList.ItemIcon icon={BeakerIcon} />
+            <SettingsList.ItemText>
+              <Trans>Beta features</Trans>
+            </SettingsList.ItemText>
+          </SettingsList.LinkItem>
+          {/* delve.town's own help page: straight to the in-app browser. */}
           <SettingsList.PressableItem
-            onPress={() => void Linking.openURL(HELP_DESK_URL)}
+            onPress={() => openLink(HELP_DESK_URL, true)}
             label={l`Help`}
             accessibilityHint={l`Opens helpdesk in browser`}>
             <SettingsList.ItemIcon icon={CircleQuestionIcon} />

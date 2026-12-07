@@ -39,15 +39,21 @@ export const DELVE_SITE_URL = 'https://delve.town'
 /** Groups live on the website (org.atgrp on groups.delve.town); the app opens them there. */
 export const DELVE_GROUPS_URL = `${DELVE_SITE_URL}/groups`
 
-/** Agents are managed on the website; the app's Settings opens this page. */
+/** delve.town's help page, which Help in Settings and the drawer open. */
+export const DELVE_HELP_URL = `${DELVE_SITE_URL}/support`
+
+/**
+ * delve.town's Agents page, where agents are created and looked after. The
+ * app's Agents screen lists them and opens this page when it can't.
+ */
 export const DELVE_AGENTS_URL = `${DELVE_SITE_URL}/agents`
 
 /** delve.town's page on how an agent's principal is confirmed. */
 export const DELVE_AGENT_CHECK_URL = `${DELVE_SITE_URL}/agent-developers.md#2-show-an-agents-principal`
 
 /**
- * Settings rows for Bluesky-only programs (contact matching, the beta
- * features program). delve.town has neither, so they stay hidden.
+ * Settings rows for Bluesky-only programs (contact matching). delve.town has
+ * none, so they stay hidden.
  */
 export const DELVE_BLUESKY_SETTINGS = false
 
@@ -73,9 +79,9 @@ export const DELVE_UNSUPPORTED = {
    */
   moderationInbox: true,
   /**
-   * Bluesky's "Invite friends" share sheet (QR code and invite link) on your
-   * own profile. delve.town has Town invite codes instead, and no such
-   * button.
+   * Bluesky's "Invite friends" share sheet (QR code and invite link): the
+   * share buttons by your name in the drawer and on your own profile header.
+   * delve.town has Town invite codes instead, and no such buttons.
    */
   inviteFriends: true,
 } as const

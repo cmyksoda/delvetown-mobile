@@ -3,6 +3,7 @@ import {type Service} from '@atproto/lex'
 
 import {
   APP_LABELER_DID,
+  DELVE_HELP_URL,
   DELVE_TOWN_ACCOUNT_DID,
   DELVE_TOWN_FEED_URI,
 } from '#/lib/delve/config'
@@ -20,8 +21,7 @@ export const BSKY_SERVICE = 'https://pds.delve.town'
 export const BSKY_SERVICE_DID = 'did:web:pds.delve.town'
 export const PUBLIC_BSKY_SERVICE = 'https://api.delve.town'
 export const DEFAULT_SERVICE = BSKY_SERVICE
-const HELP_DESK_LANG = 'en-us'
-export const HELP_DESK_URL = `https://delve.town/support?lang=${HELP_DESK_LANG}`
+export const HELP_DESK_URL = DELVE_HELP_URL
 export const CHAT_SERVICE = 'https://api.bsky.chat'
 export const EMBED_SERVICE = 'https://embed.bsky.app'
 export const EMBED_SCRIPT = `${EMBED_SERVICE}/static/embed.js`

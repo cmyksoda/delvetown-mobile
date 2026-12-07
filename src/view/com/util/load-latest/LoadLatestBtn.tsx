@@ -19,10 +19,10 @@ import {IS_NATIVE} from '#/env'
 export function LoadLatestBtn({
   onPress,
   label,
-  showIndicator,
 }: {
   onPress: () => void
   label: string
+  /** Kept for callers; delve.town draws the button the same either way. */
   showIndicator: boolean
 }) {
   const {hasSession} = useSession()
@@ -83,7 +83,7 @@ export function LoadLatestBtn({
           a.justify_center,
           a.border,
           t.atoms.border_contrast_low,
-          showIndicator ? {backgroundColor: t.palette.primary_50} : t.atoms.bg,
+          t.atoms.bg,
         ]}
         onPress={onPress}
         hitSlop={HITSLOP_20}
@@ -93,15 +93,7 @@ export function LoadLatestBtn({
         onPointerEnter={onHoverIn}
         onPointerLeave={onHoverOut}>
         <SubtleHover hover={hovered} style={[a.rounded_full]} />
-        <ArrowIcon
-          size="md"
-          style={[
-            a.z_10,
-            showIndicator
-              ? {color: t.palette.primary_500}
-              : t.atoms.text_contrast_medium,
-          ]}
-        />
+        <ArrowIcon size="md" style={[a.z_10, t.atoms.text_contrast_medium]} />
       </PressableScale>
     </Animated.View>
   )

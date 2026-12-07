@@ -98,6 +98,7 @@ export type CommonNavigatorParams = {
   BetaFeaturesSettings: undefined
   AccountSettings: undefined
   InviteCodesSettings: undefined
+  AgentsSettings: undefined
   AutomationLabelSettings: undefined
   PrivacyAndSecuritySettings: undefined
   ActivityPrivacySettings: undefined

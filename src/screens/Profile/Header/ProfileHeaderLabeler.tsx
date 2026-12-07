@@ -8,6 +8,7 @@ import {Plural, Trans} from '@lingui/react/macro'
 
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
 import {MAX_LABELERS} from '#/lib/constants'
+import {DELVE_UNSUPPORTED} from '#/lib/delve/config'
 import {useHaptics} from '#/lib/haptics'
 import {isAppLabeler} from '#/lib/moderation'
 import {useProfileShadow} from '#/state/cache/profile-shadow'
@@ -328,7 +329,7 @@ export function HeaderLabelerButtons({
           </Button>
           {/* Invite friends is a native-only share sheet (the dialog is a
               no-op on web), so gate the entry point to avoid a dead button. */}
-          {IS_NATIVE && (
+          {IS_NATIVE && !DELVE_UNSUPPORTED.inviteFriends && (
             <Button
               testID="profileHeaderShareButton"
               size="small"
@@ -348,7 +349,9 @@ export function HeaderLabelerButtons({
             </Button>
           )}
           <EditProfileDialog profile={profile} control={editProfileControl} />
-          {IS_NATIVE && <InviteFriendsDialog control={inviteFriendsControl} />}
+          {IS_NATIVE && !DELVE_UNSUPPORTED.inviteFriends && (
+            <InviteFriendsDialog control={inviteFriendsControl} />
+          )}
         </>
       ) : !isAppLabeler(profile.did) && !minimal ? (
         // hidden in the minimal header, because it's not shadowed so the two buttons

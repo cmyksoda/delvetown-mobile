@@ -19,12 +19,15 @@ export function CharProgress({
   style,
   textStyle,
   size,
+  hideCount,
 }: {
   count: number
   max?: number
   style?: StyleProp<ViewStyle>
   textStyle?: StyleProp<TextStyle>
   size?: number
+  /** Draw only the circle, without the number of characters left. */
+  hideCount?: boolean
 }) {
   const maxLength = max || MAX_GRAPHEME_LENGTH
   const t = useTheme()
@@ -33,16 +36,18 @@ export function CharProgress({
   return (
     <View
       style={[a.flex_row, a.align_center, a.justify_between, a.gap_sm, style]}>
-      <Text
-        style={[
-          {color: textColor, fontVariant: ['tabular-nums']},
-          a.flex_grow,
-          a.text_right,
-          textStyle,
-        ]}
-        maxFontSizeMultiplier={1}>
-        {maxLength - count}
-      </Text>
+      {!hideCount && (
+        <Text
+          style={[
+            {color: textColor, fontVariant: ['tabular-nums']},
+            a.flex_grow,
+            a.text_right,
+            textStyle,
+          ]}
+          maxFontSizeMultiplier={1}>
+          {maxLength - count}
+        </Text>
+      )}
       {count > maxLength ? (
         <ProgressPie
           size={size ?? 30}

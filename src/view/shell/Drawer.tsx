@@ -228,6 +228,7 @@ let DrawerContent = ({}: React.PropsWithoutRef<{}>): React.ReactNode => {
   } = useNavigationTabState()
   const {hasSession, currentAccount} = useSession()
   const inviteFriendsControl = useDialogControl()
+  const openLink = useOpenLink()
   const isAtmosphereEnabled = ax.features.enabled(
     ax.features.AtmosphereScreenEnable,
   )
@@ -363,9 +364,10 @@ let DrawerContent = ({}: React.PropsWithoutRef<{}>): React.ReactNode => {
     )
   }, [currentAccount])
 
+  // delve.town's own help page: straight to the in-app browser
   const onPressHelp = useCallback(() => {
-    void Linking.openURL(HELP_DESK_URL)
-  }, [])
+    openLink(HELP_DESK_URL, true)
+  }, [openLink])
 
   // rendering
   // =
@@ -390,7 +392,7 @@ let DrawerContent = ({}: React.PropsWithoutRef<{}>): React.ReactNode => {
               account={currentAccount}
               onPressProfile={onPressDrawerHeaderProfile}
               onPressShare={
-                IS_NATIVE
+                IS_NATIVE && !DELVE_UNSUPPORTED.inviteFriends
                   ? () => {
                       ax.metric('invite:dialog:open', {logContext: 'Drawer'})
                       setDrawerOpen(false)
@@ -458,7 +460,9 @@ let DrawerContent = ({}: React.PropsWithoutRef<{}>): React.ReactNode => {
         onPressFeedback={onPressFeedback}
         onPressHelp={onPressHelp}
       />
-      <InviteFriendsDialog control={inviteFriendsControl} />
+      {!DELVE_UNSUPPORTED.inviteFriends && (
+        <InviteFriendsDialog control={inviteFriendsControl} />
+      )}
     </View>
   )
 }
@@ -713,7 +717,8 @@ let GroupsMenuItem = (_props: {}): React.ReactNode => {
     <MenuItem
       icon={<GroupIcon style={[t.atoms.text]} width={iconWidth} />}
       label={l`Groups`}
-      onPress={() => openLink(DELVE_GROUPS_URL)}
+      // delve.town's own page: straight to the in-app browser
+      onPress={() => openLink(DELVE_GROUPS_URL, true)}
     />
   )
 }

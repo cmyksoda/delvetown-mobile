@@ -130,6 +130,7 @@ import {AboutSettingsScreen} from '#/screens/Settings/AboutSettings'
 import {AccessibilitySettingsScreen} from '#/screens/Settings/AccessibilitySettings'
 import {AccountSettingsScreen} from '#/screens/Settings/AccountSettings'
 import {ActivityPrivacySettingsScreen} from '#/screens/Settings/ActivityPrivacySettings'
+import {AgentsSettingsScreen} from '#/screens/Settings/AgentsSettings'
 import {AppearanceSettingsScreen} from '#/screens/Settings/AppearanceSettings'
 import {AppIconSettingsScreen} from '#/screens/Settings/AppIconSettings'
 import {AppPasswordsScreen} from '#/screens/Settings/AppPasswords'
@@ -486,6 +487,14 @@ function commonScreens(Stack: typeof Flat, unreadCountLabel?: string) {
         getComponent={() => InviteCodesSettingsScreen}
         options={{
           title: title(msg`Invite codes`),
+          requireAuth: true,
+        }}
+      />
+      <Stack.Screen
+        name="AgentsSettings"
+        getComponent={() => AgentsSettingsScreen}
+        options={{
+          title: title(msg`Agents`),
           requireAuth: true,
         }}
       />

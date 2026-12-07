@@ -5,6 +5,7 @@ import {Trans, useLingui} from '@lingui/react/macro'
 import {type NativeStackScreenProps} from '@react-navigation/native-stack'
 
 import {
+  formatInviteUseDate,
   isInviteCodeUsable,
   sortInviteCodes,
   type TownInviteCode,
@@ -115,7 +116,7 @@ function InviteCodeRow({
   handleByDid: Map<string, string>
 }) {
   const t = useTheme()
-  const {t: l, i18n} = useLingui()
+  const {t: l} = useLingui()
   const usable = isInviteCodeUsable(code)
 
   const onCopy = () => {
@@ -163,13 +164,14 @@ function InviteCodeRow({
               {l`an account`}
             </Text>
           )
+          const date = use.usedAt ? formatInviteUseDate(use.usedAt) : undefined
           return (
             <Text
               key={`${use.usedBy}-${use.usedAt ?? ''}`}
               style={[a.text_sm, t.atoms.text_contrast_medium]}>
-              {use.usedAt ? (
+              {date ? (
                 <Trans>
-                  Used by {who} on {i18n.date(new Date(use.usedAt))}
+                  Used by {who} on {date}
                 </Trans>
               ) : (
                 <Trans>Used by {who}</Trans>

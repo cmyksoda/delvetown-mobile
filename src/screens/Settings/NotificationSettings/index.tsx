@@ -35,7 +35,6 @@ import {
   Repost_Stroke2_Corner2_Rounded as RepostIcon,
   RepostRepost_Stroke2_Corner2_Rounded as RepostRepostIcon,
 } from '#/components/icons/Repost'
-import {Shapes_Stroke2_Corner0_Rounded as ShapesIcon} from '#/components/icons/Shapes'
 import * as Layout from '#/components/Layout'
 import {IS_ANDROID, IS_IOS, IS_WEB} from '#/env'
 import * as SettingsList from '../components/SettingsList'
@@ -68,7 +67,6 @@ export function NotificationSettingsScreen({}: Props) {
   const repostRepostDialogControl = Dialog.useDialogControl()
   const chatDialogControl = Dialog.useDialogControl()
   const chatRequestDialogControl = Dialog.useDialogControl()
-  const miscDialogControl = Dialog.useDialogControl()
 
   const {data: permissions, refetch} = useQuery({
     queryKey: RQKEY,
@@ -129,7 +127,7 @@ export function NotificationSettingsScreen({}: Props) {
         <Layout.Header.BackButton />
         <Layout.Header.Content>
           <Layout.Header.TitleText>
-            <Trans>Notification Settings</Trans>
+            <Trans>Notifications</Trans>
           </Layout.Header.TitleText>
         </Layout.Header.Content>
         <Layout.Header.Slot />
@@ -307,21 +305,8 @@ export function NotificationSettingsScreen({}: Props) {
                 </SettingsList.PressableItem>
               </>
             )}
-            <SettingsList.PressableItem
-              label={l`Settings for notifications for everything else`}
-              onPress={miscDialogControl.open}
-              contentContainerStyle={[a.align_start]}>
-              <SettingsList.ItemIcon icon={ShapesIcon} />
-              <ItemTextWithSubtitle
-                titleText={<Trans>Everything else</Trans>}
-                // technically a bundle of several settings, but since they're set together
-                // and are most likely in sync we'll just show the state of one of them
-                subtitleText={
-                  <SettingPreview preference={settings?.starterpackJoined} />
-                }
-                showSkeleton={!settings}
-              />
-            </SettingsList.PressableItem>
+            {/* Delvetown: no "Everything else" row (Starter Pack joins and
+                verification), as on delve.town. */}
           </View>
         </SettingsList.Container>
       </Layout.Content>
@@ -399,20 +384,6 @@ export function NotificationSettingsScreen({}: Props) {
           chatRequestControl={chatRequestDialogControl}
         />
       )}
-      <NotificationSettingsDialog
-        control={miscDialogControl}
-        name="starterpackJoined"
-        syncOthers={['verified', 'unverified']}
-        icon={ShapesIcon}
-        titleText={<Trans>Everything else</Trans>}
-        subtitleText={
-          <Trans>
-            Get notifications for Starter Pack joins, verification, and other
-            activity.
-          </Trans>
-        }
-        allowDisableInApp={false}
-      />
     </Layout.Screen>
   )
 }

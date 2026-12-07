@@ -2372,9 +2372,11 @@ function ComposerFooter({
           onSelectLanguage={onSelectLanguage}
           nudgeAt={languageNudgeAt}
         />
+        {/* Only the circle, as on delve.town; it turns red past the limit. */}
         <CharProgress
           count={post.shortenedGraphemeLength}
-          style={{width: 65}}
+          hideCount
+          style={[a.ml_xs]}
         />
       </View>
     </View>
