@@ -12,7 +12,9 @@ const withExtensionEntitlements = (config, {extensionName}) => {
     )
 
     const shareExtensionEntitlements = {
-      'com.apple.security.application-groups': [`group.app.bsky`],
+      'com.apple.security.application-groups': [
+        `group.io.github.cmyksoda.delvetown`,
+      ],
     }
 
     fs.mkdirSync(path.dirname(extensionEntitlementsPath), {

@@ -14,11 +14,18 @@
     <!--
       Preconnect to essential domains
     -->
-    <link rel="preconnect" href="https://bsky.social">
-    <link rel="preconnect" href="https://go.bsky.app">
+    <link rel="preconnect" href="https://pds.delve.town">
+    <link rel="preconnect" href="https://api.delve.town">
+    <!-- installable as an app: Add to Home Screen -->
+    <link rel="manifest" href="/manifest.json">
+    <link rel="icon" type="image/png" href="/favicon.png">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="Delvetown">
     <!-- let js set by leaving empty -->
     <title></title>
-    <meta name="description" content="Social media as it should be. Find your community among millions of users, unleash your creativity, and have some fun again." />
+    <meta name="description" content="An unofficial app for Delvetown, built from the Bluesky app." />
 
     <link rel="preload" as="font" type="font/woff2" href="/assets/assets/fonts/inter/InterVariable.woff2" crossorigin>
 
@@ -166,10 +173,10 @@
             width: 80%;
           "
         >
-          <h1 lang="en">Bluesky</h1>
-          <p lang="en">Social media as it should be. Find your community among millions of users, unleash your creativity, and have some fun again.</p>
+          <h1 lang="en">Delvetown</h1>
+          <p lang="en">An unofficial app for Delvetown, built from the Bluesky app.</p>
           <div data-nosnippet>
-            <p lang="en">Enable JavaScript to use Bluesky.</p>
+            <p lang="en">Enable JavaScript to use Delvetown.</p>
             <p lang="en" style="margin: 20px 0;">
               <button
                 type="submit"
@@ -195,8 +202,8 @@
 
     <!-- The root element for your Expo app. -->
     <div id="splash">
-      <!-- Bluesky SVG -->
-      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 57"><path fill="#006AFF" d="M13.873 3.805C21.21 9.332 29.103 20.537 32 26.55v15.882c0-.338-.13.044-.41.867-1.512 4.456-7.418 21.847-20.923 7.944-7.111-7.32-3.819-14.64 9.125-16.85-7.405 1.264-15.73-.825-18.014-9.015C1.12 23.022 0 8.51 0 6.55 0-3.268 8.579-.182 13.873 3.805ZM50.127 3.805C42.79 9.332 34.897 20.537 32 26.55v15.882c0-.338.13.044.41.867 1.512 4.456 7.418 21.847 20.923 7.944 7.111-7.32 3.819-14.64-9.125-16.85 7.405 1.264 15.73-.825 18.014-9.015C62.88 23.022 64 8.51 64 6.55c0-9.818-8.578-6.732-13.873-2.745Z"/></svg>
+      <!-- a lantern in a cave mouth -->
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 124 121"><path fill="#5E796B" d="M12 115V50a50 50 0 0 1 100 0v65Z"/><path fill="#2E2A1C" d="M23 115V50a39 39 0 0 1 78 0v65Z"/><circle cx="62" cy="53.4" r="5.85" fill="none" stroke="#B9832A" stroke-width="2.6"/><rect x="54.2" y="55" width="15.6" height="3.9" rx="1.5" fill="#B9832A"/><circle cx="62" cy="70.3" r="13" fill="#B9832A"/><circle cx="62" cy="72.8" r="5.46" fill="#E8BE6E"/><rect x="0" y="109.5" width="124" height="11" rx="5.5" fill="#5E796B"/></svg>
     </div>
     <div id="root">
     </div>

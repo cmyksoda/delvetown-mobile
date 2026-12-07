@@ -13,6 +13,15 @@ module.exports = function (_config) {
   const VERSION = pkg.version
 
   /**
+   * Delvetown's own identity, under the fork owner's namespace, so it can sit
+   * beside the Bluesky app and be signed with a personal Apple ID.
+   */
+  const APP_ID = 'io.github.cmyksoda.delvetown'
+  const APP_GROUP = `group.${APP_ID}`
+  const SAGE = '#5e796b'
+  const SAGE_DARK = '#1d1e19'
+
+  /**
    * Uses built-in Expo env vars
    *
    * @see https://docs.expo.dev/build-reference/variables/#built-in-environment-variables
@@ -24,26 +33,19 @@ module.exports = function (_config) {
   const IS_E2E = process.env.EXPO_PUBLIC_ENV === 'e2e'
   const IS_DEV = !IS_TESTFLIGHT && !IS_PRODUCTION
 
-  const ASSOCIATED_DOMAINS = [
-    'applinks:bsky.app',
-    'applinks:staging.bsky.app',
-    'appclips:bsky.app',
-    'appclips:go.bsky.app', // Allows App Clip to work when scanning QR codes
-    // Password AutoFill offers credentials saved for either site (bsky.social
-    // is the account host). Both serve a matching apple-app-site-association.
-    'webcredentials:bsky.app',
-    'webcredentials:bsky.social',
-    // When testing local services, enter an ngrok (et al) domain here. It must use a standard HTTP/HTTPS port.
-    ...(IS_DEV || IS_TESTFLIGHT ? [] : []),
-  ]
+  /*
+   * Universal links need an apple-app-site-association file on delve.town
+   * naming this app, which only Delvetown can publish, so there are none.
+   */
+  /** @type {string[]} */
+  const ASSOCIATED_DOMAINS = []
 
   /*
    * EXPO_PUBLIC_ENV is also an EAS environment secret, which wins over a build
    * profile's env, so profiles opt out of OTA updates with their own flag. A
    * dev client with updates on rejects unsigned manifests from a local Metro.
    */
-  const UPDATES_ENABLED =
-    (IS_TESTFLIGHT || IS_PRODUCTION) && !process.env.DISABLE_UPDATES
+  const UPDATES_ENABLED = false
 
   const USE_SENTRY = Boolean(process.env.SENTRY_AUTH_TOKEN)
 
@@ -53,29 +55,23 @@ module.exports = function (_config) {
    */
   const SHARE_PLATFORM_QUERIES = getNativeQueries()
 
-  const IOS_ICON_FILE =
-    PLATFORM === 'web' // web build doesn't like .icon files
-      ? './assets/app-icons/ios_icon_default_next.png'
-      : IS_TESTFLIGHT
-        ? './assets/app-icons/ios_icon_testflight.icon'
-        : './assets/app-icons/ios_icon_default.icon'
+  const IOS_ICON_FILE = './assets/delvetown/icon.png'
 
   return {
     expo: {
       version: VERSION,
-      name: 'Bluesky',
-      slug: 'bluesky',
-      scheme: 'bluesky',
-      owner: 'blueskysocial',
+      name: 'Delvetown',
+      slug: 'delvetown',
+      scheme: 'delvetown',
       runtimeVersion: {
         policy: 'appVersion',
       },
-      icon: './assets/app-icons/ios_icon_default_next.png',
+      icon: './assets/delvetown/icon.png',
       userInterfaceStyle: 'automatic',
-      primaryColor: '#006AFF',
+      primaryColor: SAGE,
       ios: {
         supportsTablet: true,
-        bundleIdentifier: 'xyz.blueskyweb.app',
+        bundleIdentifier: APP_ID,
         appleTeamId: process.env.EXPO_APPLE_TEAM_ID,
         config: {
           usesNonExemptEncryption: false,
@@ -103,7 +99,7 @@ module.exports = function (_config) {
             'Used to save images to your library.',
           NSPhotoLibraryUsageDescription:
             'Used for profile pictures, posts, and other kinds of content',
-          CFBundleSpokenName: 'Blue Sky',
+          CFBundleSpokenName: 'Delve Town',
           CFBundleLocalizations: [
             'en',
             'an',
@@ -152,10 +148,7 @@ module.exports = function (_config) {
         entitlements: {
           'com.apple.developer.kernel.increased-memory-limit': true,
           'com.apple.developer.kernel.extended-virtual-addressing': true,
-          'com.apple.security.application-groups': ['group.app.bsky'],
-          'com.apple.developer.usernotifications.communication': true,
-          // 'com.apple.developer.device-information.user-assigned-device-name': true,
-          'com.apple.developer.declared-age-range': true,
+          'com.apple.security.application-groups': [APP_GROUP],
         },
         privacyManifests: {
           NSPrivacyCollectedDataTypes: [
@@ -210,23 +203,21 @@ module.exports = function (_config) {
         },
       },
       android: {
-        icon: './assets/app-icons/android_icon_default_next.png',
+        icon: './assets/delvetown/icon.png',
         adaptiveIcon: {
-          foregroundImage: './assets/icon-android-foreground.png',
-          monochromeImage: './assets/icon-android-monochrome.png',
-          backgroundColor: '#006AFF',
+          foregroundImage: './assets/delvetown/android-foreground.png',
+          monochromeImage: './assets/delvetown/android-monochrome.png',
+          backgroundColor: SAGE,
         },
-        googleServicesFile: './google-services.json',
-        package: 'xyz.blueskyweb.app',
+        package: APP_ID,
         blockedPermissions: ['android.permission.ACCESS_FINE_LOCATION'],
         intentFilters: [
           {
             action: 'VIEW',
-            autoVerify: true,
             data: [
               {
                 scheme: 'https',
-                host: 'bsky.app',
+                host: 'delve.town',
               },
               ...(IS_DEV
                 ? [
@@ -243,10 +234,13 @@ module.exports = function (_config) {
       },
       web: {
         bundler: 'metro',
-        favicon: './assets/favicon.png',
+        favicon: './assets/delvetown/favicon.png',
+        name: 'Delvetown',
+        shortName: 'Delvetown',
+        themeColor: SAGE,
+        backgroundColor: SAGE,
       },
       updates: {
-        url: 'https://updates.bsky.app/manifest',
         enabled: UPDATES_ENABLED,
         fallbackToCacheTimeout: 30000,
         codeSigningCertificate: UPDATES_ENABLED
@@ -315,44 +309,6 @@ module.exports = function (_config) {
         ],
         'expo-web-browser',
         'expo-background-task',
-        // edits expo-widgets' output, and mods run in reverse order
-        './plugins/withTrendingWidget.js',
-        [
-          'expo-widgets',
-          {
-            bundleIdentifier: 'xyz.blueskyweb.app.BlueskyWidgets',
-            groupIdentifier: 'group.app.bsky',
-            enableAndroid: true,
-            widgets: [
-              {
-                name: 'TrendingTopicsWidget',
-                displayName: 'Trending Topics',
-                description: 'See what people are talking about on Bluesky.',
-                ios: {
-                  contentMarginsDisabled: true,
-                  supportedFamilies: [
-                    'systemSmall',
-                    'systemMedium',
-                    'systemLarge',
-                  ],
-                  // lets the widget render before the app is first opened
-                  initialLayout:
-                    'src/features/trendingWidget/TrendingTopicsWidget.ios.tsx',
-                },
-                android: {
-                  // 4x3 cells, or 250x180dp on Android 11 and lower
-                  minWidth: 250,
-                  minHeight: 180,
-                  targetCellWidth: 4,
-                  targetCellHeight: 3,
-                  // lets the widget render before the app is first opened
-                  initialLayout:
-                    'src/features/trendingWidget/TrendingTopicsWidget.android.tsx',
-                },
-              },
-            ],
-          },
-        ],
         [
           'react-native-nano-icons',
           {
@@ -428,12 +384,11 @@ module.exports = function (_config) {
         [
           'expo-notifications',
           {
-            icon: './assets/icon-android-notification.png',
-            color: '#1185fe',
+            icon: './assets/delvetown/notification.png',
+            color: SAGE,
             sounds: PLATFORM === 'ios' ? ['assets/dm.aiff'] : ['assets/dm.mp3'],
           },
         ],
-        './plugins/starterPackAppClipExtension/withStarterPackAppClip.js',
         './plugins/withGradleJVMHeapSizeIncrease.js',
         './plugins/withAndroidManifestLargeHeapPlugin.js',
         './plugins/withAndroidManifestFCMIconPlugin.js',
@@ -452,7 +407,6 @@ module.exports = function (_config) {
         './plugins/withAndroidComposeVersion.js',
         './plugins/withIOSWindowingControlStyle.js',
         './plugins/shareExtension/withShareExtensions.js',
-        './plugins/notificationsExtension/withNotificationsExtension.js',
         [
           'expo-font',
           {
@@ -489,92 +443,25 @@ module.exports = function (_config) {
           {
             ios: {
               enableFullScreenImage_legacy: true, // iOS only
-              backgroundColor: '#006AFF', // primary_500
-              image: './assets/splash/splash.png',
+              backgroundColor: SAGE,
+              image: './assets/delvetown/splash.png',
               resizeMode: 'cover',
               dark: {
                 enableFullScreenImage_legacy: true, // iOS only
-                backgroundColor: '#002861', // primary_900
-                image: './assets/splash/splash-dark.png',
+                backgroundColor: SAGE_DARK,
+                image: './assets/delvetown/splash-dark.png',
                 resizeMode: 'cover',
               },
             },
             android: {
-              backgroundColor: '#006AFF', // primary_500
-              image: './assets/splash/android-splash-logo-white.png',
+              backgroundColor: SAGE,
+              image: './assets/delvetown/splash-logo.png',
               imageWidth: 102, // even division of 306px
               dark: {
-                backgroundColor: '#002861', // primary_900
-                image: './assets/splash/android-splash-logo-white.png',
+                backgroundColor: SAGE_DARK,
+                image: './assets/delvetown/splash-logo.png',
                 imageWidth: 102,
               },
-            },
-          },
-        ],
-        [
-          '@bsky.app/expo-dynamic-app-icon',
-          {
-            /**
-             * Default set
-             */
-            default_light: {
-              ios: './assets/app-icons/ios_icon_legacy_light.png',
-              android: './assets/app-icons/android_icon_legacy_light.png',
-              prerendered: true,
-            },
-            default_dark: {
-              ios: './assets/app-icons/ios_icon_legacy_dark.png',
-              android: './assets/app-icons/android_icon_legacy_dark.png',
-              prerendered: true,
-            },
-
-            /**
-             * Bluesky+ core set
-             */
-            core_aurora: {
-              ios: './assets/app-icons/ios_icon_core_aurora.png',
-              android: './assets/app-icons/android_icon_core_aurora.png',
-              prerendered: true,
-            },
-            core_bonfire: {
-              ios: './assets/app-icons/ios_icon_core_bonfire.png',
-              android: './assets/app-icons/android_icon_core_bonfire.png',
-              prerendered: true,
-            },
-            core_sunrise: {
-              ios: './assets/app-icons/ios_icon_core_sunrise.png',
-              android: './assets/app-icons/android_icon_core_sunrise.png',
-              prerendered: true,
-            },
-            core_sunset: {
-              ios: './assets/app-icons/ios_icon_core_sunset.png',
-              android: './assets/app-icons/android_icon_core_sunset.png',
-              prerendered: true,
-            },
-            core_midnight: {
-              ios: './assets/app-icons/ios_icon_core_midnight.png',
-              android: './assets/app-icons/android_icon_core_midnight.png',
-              prerendered: true,
-            },
-            core_flat_blue: {
-              ios: './assets/app-icons/ios_icon_core_flat_blue.png',
-              android: './assets/app-icons/android_icon_core_flat_blue.png',
-              prerendered: true,
-            },
-            core_flat_white: {
-              ios: './assets/app-icons/ios_icon_core_flat_white.png',
-              android: './assets/app-icons/android_icon_core_flat_white.png',
-              prerendered: true,
-            },
-            core_flat_black: {
-              ios: './assets/app-icons/ios_icon_core_flat_black.png',
-              android: './assets/app-icons/android_icon_core_flat_black.png',
-              prerendered: true,
-            },
-            core_classic: {
-              ios: './assets/app-icons/ios_icon_core_classic.png',
-              android: './assets/app-icons/android_icon_core_classic.png',
-              prerendered: true,
             },
           },
         ],
@@ -583,7 +470,7 @@ module.exports = function (_config) {
           'expo-location',
           {
             locationWhenInUsePermission:
-              'Bluesky uses your approximate location via GPS to determine the content and features available in your region.',
+              'Delvetown uses your approximate location via GPS to determine the content and features available in your region.',
             locationAlwaysAndWhenInUsePermission: false,
             locationAlwaysPermission: false,
             motionUsagePermission: false,
@@ -595,59 +482,14 @@ module.exports = function (_config) {
           'expo-contacts',
           {
             contactsPermission:
-              'I agree to allow Bluesky to use my contacts for friend discovery until I opt out.',
+              'I agree to allow Delvetown to use my contacts for friend discovery until I opt out.',
           },
         ],
       ],
-      extra: {
-        eas: {
-          build: {
-            experimental: {
-              ios: {
-                appExtensions: [
-                  {
-                    targetName: 'Share-with-Bluesky',
-                    bundleIdentifier: 'xyz.blueskyweb.app.Share-with-Bluesky',
-                    entitlements: {
-                      'com.apple.security.application-groups': [
-                        'group.app.bsky',
-                      ],
-                    },
-                  },
-                  {
-                    targetName: 'BlueskyNSE',
-                    bundleIdentifier: 'xyz.blueskyweb.app.BlueskyNSE',
-                    entitlements: {
-                      'com.apple.security.application-groups': [
-                        'group.app.bsky',
-                      ],
-                    },
-                  },
-                  {
-                    targetName: 'BlueskyClip',
-                    bundleIdentifier: 'xyz.blueskyweb.app.AppClip',
-                    parentBundleIdentifier: 'xyz.blueskyweb.app',
-                    entitlements: {
-                      'com.apple.security.application-groups': [
-                        'group.app.bsky',
-                      ],
-                      'com.apple.developer.parent-application-identifiers': [
-                        '$(AppIdentifierPrefix)xyz.blueskyweb.app',
-                      ],
-                      'com.apple.developer.associated-domains':
-                        ASSOCIATED_DOMAINS,
-                    },
-                  },
-                ],
-              },
-            },
-          },
-          projectId: '55bd077a-d905-4184-9c7f-94789ba0f302',
-        },
-      },
       experiments: {
-        baseUrl: '/static',
-        buildCacheProvider: 'eas',
+        // '/static' is where Bluesky's own web server keeps the files; a
+        // standalone web build sets its own folder, or '' for a site's root
+        baseUrl: process.env.EXPO_BASE_URL ?? '/static',
       },
     },
   }

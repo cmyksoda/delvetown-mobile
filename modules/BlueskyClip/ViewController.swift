@@ -3,7 +3,7 @@ import WebKit
 import StoreKit
 
 class ViewController: UIViewController, WKScriptMessageHandler, WKNavigationDelegate {
-  let defaults = UserDefaults(suiteName: "group.app.bsky")
+  let defaults = UserDefaults(suiteName: "group.io.github.cmyksoda.delvetown")
 
   var window: UIWindow
   var webView: WKWebView?

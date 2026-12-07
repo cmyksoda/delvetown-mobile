@@ -18,32 +18,32 @@ import {scheduleOnRN} from 'react-native-worklets'
 import {Image} from 'expo-image'
 import * as SplashScreen from 'expo-splash-screen'
 
-import {Logotype} from '#/view/icons/Logotype'
 import {atoms as a, useBreakpoints} from '#/alf'
 // @ts-expect-error
-import splashImagePointer from '../assets/splash/splash.png'
+import splashImagePointer from '../assets/delvetown/splash.png'
 // @ts-expect-error
-import darkSplashImagePointer from '../assets/splash/splash-dark.png'
+import darkSplashImagePointer from '../assets/delvetown/splash-dark.png'
 
 const splashImageUri = RNImage.resolveAssetSource(splashImagePointer)!.uri
 const darkSplashImageUri = RNImage.resolveAssetSource(
   darkSplashImagePointer,
 )!.uri
 
+/**
+ * The cave mouth from the splash art. It fills with the app's background and
+ * grows past the screen edges, so opening the app reads as stepping inside.
+ */
 export const Logo = forwardRef(function LogoImpl(props: SvgProps, ref) {
   const width = 1000
-  const height = width * (67 / 64)
+  const height = width * 1.15
   return (
     <Svg
       fill="none"
       // @ts-expect-error it's fiiiiine
       ref={ref}
-      viewBox="0 0 64 66"
+      viewBox="0 0 100 115"
       style={[{width, height}, props.style]}>
-      <Path
-        fill={props.fill || '#fff'}
-        d="M13.873 3.77C21.21 9.243 29.103 20.342 32 26.3v15.732c0-.335-.13.043-.41.858-1.512 4.414-7.418 21.642-20.923 7.87-7.111-7.252-3.819-14.503 9.125-16.692-7.405 1.252-15.73-.817-18.014-8.93C1.12 22.804 0 8.431 0 6.488 0-3.237 8.579-.18 13.873 3.77ZM50.127 3.77C42.79 9.243 34.897 20.342 32 26.3v15.732c0-.335.13.043.41.858 1.512 4.414 7.418 21.642 20.923 7.87 7.111-7.252 3.819-14.503-9.125-16.692 7.405 1.252 15.73-.817 18.014-8.93C62.88 22.804 64 8.431 64 6.488 64-3.237 55.422-.18 50.127 3.77Z"
-      />
+      <Path fill={props.fill || '#fff'} d="M0 115V50a50 50 0 0 1 100 0v65Z" />
     </Svg>
   )
 })
@@ -96,12 +96,6 @@ export function Splash(props: React.PropsWithChildren<Props>) {
       ],
     }
   })
-  const bottomLogoAnimation = useAnimatedStyle(() => {
-    return {
-      opacity: interpolate(intro.get(), [0, 1], [0, 1], 'clamp'),
-    }
-  })
-
   const splashAnimation = useAnimatedStyle(() => {
     return {
       opacity: interpolate(
@@ -178,8 +172,8 @@ export function Splash(props: React.PropsWithChildren<Props>) {
     AccessibilityInfo.isReduceMotionEnabled().then(setReduceMotion)
   }, [])
 
-  // special off-spec color for dark mode
-  const logoBg = isDarkMode ? '#0F1824' : '#fff'
+  // the app's own background, so the cave mouth opens onto it
+  const logoBg = isDarkMode ? '#1D1E19' : '#F5EEE4'
 
   return (
     <View style={{flex: 1}} onLayout={onLayout}>
@@ -195,7 +189,7 @@ export function Splash(props: React.PropsWithChildren<Props>) {
             a.absolute,
             a.inset_0,
             // The splash PNGs contain partially transparent pixels.
-            {backgroundColor: isDarkMode ? '#002861' : '#006AFF'},
+            {backgroundColor: isDarkMode ? '#1D1E19' : '#5E796B'},
             splashAnimation,
           ]}>
           <Image
@@ -204,22 +198,6 @@ export function Splash(props: React.PropsWithChildren<Props>) {
             source={{uri: isDarkMode ? darkSplashImageUri : splashImageUri}}
             style={[a.absolute, a.inset_0]}
           />
-
-          <Animated.View
-            style={[
-              bottomLogoAnimation,
-              {
-                position: 'absolute',
-                bottom: insets.bottom + 40,
-                left: 0,
-                right: 0,
-                alignItems: 'center',
-                justifyContent: 'center',
-                opacity: 0,
-              },
-            ]}>
-            <Logotype fill="#fff" width={90} />
-          </Animated.View>
         </Animated.View>
       )}
 

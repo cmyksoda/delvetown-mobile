@@ -5,12 +5,12 @@
  */
 
 import {useEffect, useRef, useState} from 'react'
-import Svg, {Path} from 'react-native-svg'
+import Svg, {Circle, Path, Rect} from 'react-native-svg'
 
 import {atoms as a, flattenToCSS} from '#/alf'
 
 const size = 100
-const ratio = 57 / 64
+const ratio = 121 / 124
 
 export function Splash({
   isReady,
@@ -81,13 +81,38 @@ export function Splash({
             // to compensate for the `top: -50px` below
             {transformOrigin: 'center calc(50% - 50px)'},
           ])}>
+          {/* a lantern in a cave mouth, as in public/index.html */}
           <Svg
             fill="none"
-            viewBox="0 0 64 57"
+            viewBox="0 0 124 121"
             style={[a.relative, {width: size, height: size * ratio, top: -50}]}>
-            <Path
-              fill="#006AFF"
-              d="M13.873 3.805C21.21 9.332 29.103 20.537 32 26.55v15.882c0-.338-.13.044-.41.867-1.512 4.456-7.418 21.847-20.923 7.944-7.111-7.32-3.819-14.64 9.125-16.85-7.405 1.264-15.73-.825-18.014-9.015C1.12 23.022 0 8.51 0 6.55 0-3.268 8.579-.182 13.873 3.805ZM50.127 3.805C42.79 9.332 34.897 20.537 32 26.55v15.882c0-.338.13.044.41.867 1.512 4.456 7.418 21.847 20.923 7.944 7.111-7.32 3.819-14.64-9.125-16.85 7.405 1.264 15.73-.825 18.014-9.015C62.88 23.022 64 8.51 64 6.55c0-9.818-8.578-6.732-13.873-2.745Z"
+            <Path fill="#5E796B" d="M12 115V50a50 50 0 0 1 100 0v65Z" />
+            <Path fill="#2E2A1C" d="M23 115V50a39 39 0 0 1 78 0v65Z" />
+            <Circle
+              cx={62}
+              cy={53.4}
+              r={5.85}
+              fill="none"
+              stroke="#B9832A"
+              strokeWidth={2.6}
+            />
+            <Rect
+              x={54.2}
+              y={55}
+              width={15.6}
+              height={3.9}
+              rx={1.5}
+              fill="#B9832A"
+            />
+            <Circle cx={62} cy={70.3} r={13} fill="#B9832A" />
+            <Circle cx={62} cy={72.8} r={5.46} fill="#E8BE6E" />
+            <Rect
+              x={0}
+              y={109.5}
+              width={124}
+              height={11}
+              rx={5.5}
+              fill="#5E796B"
             />
           </Svg>
         </div>
