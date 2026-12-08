@@ -9,9 +9,9 @@ import {
   type NativeStackScreenProps,
 } from '#/lib/routes/types'
 import {s} from '#/lib/styles'
-import {TextLink} from '#/view/com/util/Link'
 import {Text} from '#/view/com/util/text/Text'
 import {ScrollView} from '#/view/com/util/Views'
+import {SiteLinkText} from '#/components/delve/SiteLinkText'
 import * as Layout from '#/components/Layout'
 import {ViewHeader} from '../com/util/ViewHeader'
 
@@ -28,11 +28,9 @@ export const CopyrightPolicyScreen = (_props: Props) => {
           <Text style={pal.text}>
             <Trans>
               The Copyright Policy has been moved to{' '}
-              <TextLink
-                style={pal.link}
-                href="https://bsky.social/about/support/copyright"
-                text="bsky.social/about/support/copyright"
-              />
+              <SiteLinkText url="https://delve.town/support/reporting">
+                delve.town/support/reporting
+              </SiteLinkText>
             </Trans>
           </Text>
         </View>

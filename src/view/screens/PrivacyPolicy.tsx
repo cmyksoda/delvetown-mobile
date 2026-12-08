@@ -9,9 +9,9 @@ import {
   type NativeStackScreenProps,
 } from '#/lib/routes/types'
 import {s} from '#/lib/styles'
-import {TextLink} from '#/view/com/util/Link'
 import {Text} from '#/view/com/util/text/Text'
 import {ScrollView} from '#/view/com/util/Views'
+import {SiteLinkText} from '#/components/delve/SiteLinkText'
 import * as Layout from '#/components/Layout'
 import {ViewHeader} from '../com/util/ViewHeader'
 
@@ -28,11 +28,9 @@ export const PrivacyPolicyScreen = (_props: Props) => {
           <Text style={pal.text}>
             <Trans>
               The Privacy Policy has been moved to{' '}
-              <TextLink
-                style={pal.link}
-                href="https://bsky.social/about/support/privacy-policy"
-                text="bsky.social/about/support/privacy-policy"
-              />
+              <SiteLinkText url="https://delve.town/support/privacy">
+                delve.town/support/privacy
+              </SiteLinkText>
             </Trans>
           </Text>
         </View>

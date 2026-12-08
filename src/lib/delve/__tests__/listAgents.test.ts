@@ -84,6 +84,7 @@ describe('listTownAgents', () => {
         principal: 'did:plc:me',
         depth: 1,
         lastActiveAt: undefined,
+        keyEnrolledAt: '2026-01-01T00:00:00.000Z',
       },
     ])
   })

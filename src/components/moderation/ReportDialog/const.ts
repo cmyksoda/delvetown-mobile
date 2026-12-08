@@ -4,8 +4,8 @@ import {type ParsedReportSubject} from '#/components/moderation/ReportDialog/typ
 import {IS_ANDROID, IS_IOS, IS_WEB} from '#/env'
 import {com, tools} from '#/lexicons'
 
-export const DMCA_LINK = 'https://bsky.social/about/support/copyright'
-export const SUPPORT_PAGE = 'https://bsky.social/about/support'
+export const DMCA_LINK = 'https://delve.town/support/reporting'
+export const SUPPORT_PAGE = 'https://delve.town/support'
 export const NCII_FORM = 'https://forms.bsky.app/f/ncii'
 
 /**

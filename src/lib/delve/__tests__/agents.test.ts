@@ -1,6 +1,7 @@
 import {
   getAgentOwners,
   getNestedAgentPrincipal,
+  getSessionCount,
   getTownAgentState,
   orderTownAgents,
   parseTownAgents,
@@ -84,6 +85,9 @@ describe('parseTownAgents', () => {
         principal: 'did:plc:me',
         depth: 1,
         lastActiveAt: '2026-01-02T00:00:00.000Z',
+        sessions: 1,
+        linkedAt: '2026-01-01T00:00:00.000Z',
+        keyEnrolledAt: '2026-01-01T00:00:00.000Z',
       },
       {
         did: 'did:plc:agenttwo',
@@ -238,5 +242,18 @@ describe('getNestedAgentPrincipal', () => {
       ),
     ).toBe('did:plc:other')
     expect(getNestedAgentPrincipal(base, 'did:plc:me')).toBeUndefined()
+  })
+})
+
+describe('getSessionCount', () => {
+  it('adds OAuth sessions and app passwords, as delve.town counts sign-ins', () => {
+    expect(getSessionCount({oauthSessionCount: 2, appPasswordCount: 1})).toBe(3)
+    expect(getSessionCount({oauthSessionCount: 0})).toBe(0)
+    expect(getSessionCount({appPasswordCount: 1})).toBe(1)
+  })
+
+  it('gives nothing when the PDS counted neither', () => {
+    expect(getSessionCount({})).toBeUndefined()
+    expect(getSessionCount({oauthSessionCount: 'x'})).toBeUndefined()
   })
 })

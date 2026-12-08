@@ -97,6 +97,7 @@ import {CustomFeedScreen} from '#/screens/CustomFeed'
 import {CustomFeedLikedByScreen} from '#/screens/CustomFeed/CustomFeedLikedBy'
 import {SharedPreferencesTesterScreen} from '#/screens/E2E/SharedPreferencesTesterScreen'
 import {FindContactsFlowScreen} from '#/screens/FindContactsFlowScreen'
+import {GroupsScreen} from '#/screens/Groups'
 import HashtagScreen from '#/screens/Hashtag'
 import {LogScreen} from '#/screens/Log'
 import {MessagesScreen} from '#/screens/Messages/ChatList'
@@ -406,6 +407,11 @@ function commonScreens(Stack: typeof Flat, unreadCountLabel?: string) {
         name="Support"
         getComponent={() => SupportScreen}
         options={{title: title(msg`Support`)}}
+      />
+      <Stack.Screen
+        name="Groups"
+        getComponent={() => GroupsScreen}
+        options={{title: title(msg`Groups`), requireAuth: true}}
       />
       <Stack.Screen
         name="PrivacyPolicy"

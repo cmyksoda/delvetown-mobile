@@ -78,3 +78,50 @@ export async function listTownAgents(
   })
   return parseTownAgents(body)
 }
+
+/**
+ * `town.delve.agent.revokeSessions`: what delve.town's Stop does to one of
+ * the account's agents. The PDS ends every session and app password the
+ * agent has, sets its password to one nobody knows and suspends its login
+ * key, so it can't act until it is started again, which takes a new key
+ * (delve.town's "Start again"). Service auth as for `listAgents`
+ * (GroveResearch/at_mcp, lib/at_mcp/spaces.ex `revoke_agent_sessions`).
+ */
+export const REVOKE_AGENT_SESSIONS_NSID = 'town.delve.agent.revokeSessions'
+
+/** Stops one of the signed-in account's agents. Not reversible from here. */
+export async function stopTownAgent(
+  pdsClient: Client,
+  pdsUrl: string,
+  agentDid: string,
+): Promise<void> {
+  const aud = getPdsServiceAud(pdsUrl)
+  if (!aud) throw new Error(`No account host to stop the agent: ${pdsUrl}`)
+
+  const {token} = await pdsClient.call(com.atproto.server.getServiceAuth, {
+    aud,
+    lxm: REVOKE_AGENT_SESSIONS_NSID,
+  })
+  /*
+   * A plain POST: the PDS's answer (what may outlive the stop) isn't needed,
+   * and its shape isn't pinned down, so only the status decides success.
+   */
+  const url = new URL(`/xrpc/${REVOKE_AGENT_SESSIONS_NSID}`, pdsUrl)
+  const res = await fetch(url.toString(), {
+    method: 'POST',
+    headers: {
+      authorization: `Bearer ${token}`,
+      'content-type': 'application/json',
+    },
+    body: JSON.stringify({did: agentDid}),
+  })
+  if (!res.ok) {
+    let message = `${res.status}`
+    try {
+      const body = (await res.json()) as {error?: unknown; message?: unknown}
+      if (typeof body.message === 'string') message = body.message
+      else if (typeof body.error === 'string') message = body.error
+    } catch {}
+    throw new Error(`Couldn't stop the agent: ${message}`)
+  }
+}

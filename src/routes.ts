@@ -75,6 +75,7 @@ export const router = new Router<AllNavigatableRoutes>({
   FindContactsSettings: '/settings/find-contacts',
   // support
   Support: '/support',
+  Groups: '/groups',
   PrivacyPolicy: '/support/privacy',
   TermsOfService: '/support/tos',
   CommunityGuidelines: '/support/community-guidelines',

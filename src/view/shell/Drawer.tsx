@@ -15,15 +15,10 @@ import {
   useNavigation,
 } from '@react-navigation/native'
 
-import {
-  FEEDBACK_FORM_URL,
-  HELP_DESK_URL,
-  UNREAD_NOTIFICATION_CAP,
-} from '#/lib/constants'
+import {FEEDBACK_FORM_URL, UNREAD_NOTIFICATION_CAP} from '#/lib/constants'
 import {type PressableScale} from '#/lib/custom-animations/PressableScale'
-import {DELVE_GROUPS_URL, DELVE_UNSUPPORTED} from '#/lib/delve/config'
+import {DELVE_UNSUPPORTED} from '#/lib/delve/config'
 import {useNavigationTabState} from '#/lib/hooks/useNavigationTabState'
-import {useOpenLink} from '#/lib/hooks/useOpenLink'
 import {getTabState, TabState} from '#/lib/routes/helpers'
 import {
   getTabNavigationAction,
@@ -228,7 +223,6 @@ let DrawerContent = ({}: React.PropsWithoutRef<{}>): React.ReactNode => {
   } = useNavigationTabState()
   const {hasSession, currentAccount} = useSession()
   const inviteFriendsControl = useDialogControl()
-  const openLink = useOpenLink()
   const isAtmosphereEnabled = ax.features.enabled(
     ax.features.AtmosphereScreenEnable,
   )
@@ -364,10 +358,32 @@ let DrawerContent = ({}: React.PropsWithoutRef<{}>): React.ReactNode => {
     )
   }, [currentAccount])
 
-  // delve.town's own help page: straight to the in-app browser
-  const onPressHelp = useCallback(() => {
-    openLink(HELP_DESK_URL, true)
-  }, [openLink])
+  /*
+   * Opens one of the app's own screens on top of the tab that's open (on the
+   * web, whose navigator is flat, just the screen), then closes the drawer.
+   */
+  const pushScreen = useCallback(
+    (screen: 'Support' | 'Groups') => {
+      // The root navigator's types know only its tabs.
+      const nav = navigation as unknown as {
+        navigate: (name: string, params?: object) => void
+      }
+      if (IS_WEB) {
+        nav.navigate(screen)
+      } else {
+        const state = navigation.getState()
+        const tab = state?.routes[state.index]?.name
+        if (tab) nav.navigate(tab, {screen})
+      }
+      setDrawerOpen(false)
+    },
+    [navigation, setDrawerOpen],
+  )
+
+  // delve.town's help page, shown in the app
+  const onPressHelp = useCallback(() => pushScreen('Support'), [pushScreen])
+
+  const onPressGroups = useCallback(() => pushScreen('Groups'), [pushScreen])
 
   // rendering
   // =
@@ -431,7 +447,7 @@ let DrawerContent = ({}: React.PropsWithoutRef<{}>): React.ReactNode => {
             )}
             <FeedsMenuItem isActive={isAtFeeds} onPress={onPressMyFeeds} />
             <ListsMenuItem onPress={onPressLists} />
-            <GroupsMenuItem />
+            <GroupsMenuItem onPress={onPressGroups} />
             <BookmarksMenuItem
               isActive={isAtBookmarks}
               onPress={onPressBookmarks}
@@ -705,20 +721,18 @@ let ListsMenuItem = ({onPress}: {onPress: () => void}): React.ReactNode => {
 ListsMenuItem = memo(ListsMenuItem)
 
 /**
- * Delvetown's groups live on delve.town (its group host runs the Atmosphere
- * Groups spec, which this app doesn't speak yet), so this opens them there.
+ * Delvetown's groups: the app's Groups screen, which lists the groups you're
+ * in from the group host and opens a group's feed on delve.town.
  */
-let GroupsMenuItem = (_props: {}): React.ReactNode => {
+let GroupsMenuItem = ({onPress}: {onPress: () => void}): React.ReactNode => {
   const {t: l} = useLingui()
   const t = useTheme()
-  const openLink = useOpenLink()
 
   return (
     <MenuItem
       icon={<GroupIcon style={[t.atoms.text]} width={iconWidth} />}
       label={l`Groups`}
-      // delve.town's own page: straight to the in-app browser
-      onPress={() => openLink(DELVE_GROUPS_URL, true)}
+      onPress={onPress}
     />
   )
 }

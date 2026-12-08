@@ -9,9 +9,9 @@ import {
   type NativeStackScreenProps,
 } from '#/lib/routes/types'
 import {s} from '#/lib/styles'
-import {TextLink} from '#/view/com/util/Link'
 import {Text} from '#/view/com/util/text/Text'
 import {ScrollView} from '#/view/com/util/Views'
+import {SiteLinkText} from '#/components/delve/SiteLinkText'
 import * as Layout from '#/components/Layout'
 import {ViewHeader} from '../com/util/ViewHeader'
 
@@ -31,11 +31,9 @@ export const CommunityGuidelinesScreen = (_props: Props) => {
           <Text style={pal.text}>
             <Trans>
               The Community Guidelines have been moved to{' '}
-              <TextLink
-                style={pal.link}
-                href="https://bsky.social/about/support/community-guidelines"
-                text="bsky.social/about/support/community-guidelines"
-              />
+              <SiteLinkText url="https://delve.town/support/community-guidelines">
+                delve.town/support/community-guidelines
+              </SiteLinkText>
             </Trans>
           </Text>
         </View>

@@ -83,6 +83,7 @@ export type CommonNavigatorParams = {
   SharedPreferencesTester: undefined
   Log: undefined
   Support: undefined
+  Groups: undefined
   PrivacyPolicy: undefined
   TermsOfService: undefined
   CommunityGuidelines: undefined

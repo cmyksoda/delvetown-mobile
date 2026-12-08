@@ -8,11 +8,10 @@ import {Trans, useLingui} from '@lingui/react/macro'
 import {useNavigation} from '@react-navigation/native'
 import {type NativeStackScreenProps} from '@react-navigation/native-stack'
 
-import {HELP_DESK_URL, HITSLOP_10} from '#/lib/constants'
+import {HITSLOP_10} from '#/lib/constants'
 import {DELVE_BLUESKY_SETTINGS} from '#/lib/delve/config'
 import {isInviteCodeUsable} from '#/lib/delve/invitations'
 import {useAccountSwitcher} from '#/lib/hooks/useAccountSwitcher'
-import {useOpenLink} from '#/lib/hooks/useOpenLink'
 import {useApplyPullRequestOTAUpdate} from '#/lib/hooks/useOTAUpdates'
 import {getHomeNavigationAction} from '#/lib/routes/navigation'
 import {
@@ -88,7 +87,6 @@ type Props = NativeStackScreenProps<CommonNavigatorParams, 'Settings'>
 export function SettingsScreen({}: Props) {
   const ax = useAnalytics()
   const t = useTheme()
-  const openLink = useOpenLink()
   const {data: inviteCodes} = useTownInviteCodesQuery()
   const usableInviteCodes = (inviteCodes ?? []).filter(
     isInviteCodeUsable,
@@ -312,17 +310,13 @@ export function SettingsScreen({}: Props) {
               <Trans>Beta features</Trans>
             </SettingsList.ItemText>
           </SettingsList.LinkItem>
-          {/* delve.town's own help page: straight to the in-app browser. */}
-          <SettingsList.PressableItem
-            onPress={() => openLink(HELP_DESK_URL, true)}
-            label={l`Help`}
-            accessibilityHint={l`Opens helpdesk in browser`}>
+          {/* delve.town's help page, shown in the app. */}
+          <SettingsList.LinkItem to="/support" label={l`Help`}>
             <SettingsList.ItemIcon icon={CircleQuestionIcon} />
             <SettingsList.ItemText>
               <Trans>Help</Trans>
             </SettingsList.ItemText>
-            <SettingsList.Chevron />
-          </SettingsList.PressableItem>
+          </SettingsList.LinkItem>
           <SettingsList.LinkItem to="/settings/about" label={l`About`}>
             <SettingsList.ItemIcon icon={BubbleInfoIcon} />
             <SettingsList.ItemText>

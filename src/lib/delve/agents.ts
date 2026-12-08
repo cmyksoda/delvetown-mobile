@@ -35,7 +35,17 @@ export type TownAgent = {
   principal?: string
   /** 1 for the account's own agents, 2 for their agents, and so on. */
   depth?: number
+  /** The later of its last commit and its last session refresh, per the PDS. */
   lastActiveAt?: string
+  /**
+   * Its open sessions and app passwords together, when the PDS counts them:
+   * what delve.town shows as "Signed in" (any) or not (none).
+   */
+  sessions?: number
+  /** When it was linked to its principal. */
+  linkedAt?: string
+  /** When its unsuspended login key was enrolled, if it has one. */
+  keyEnrolledAt?: string
 }
 
 function isObject(v: unknown): v is Record<string, unknown> {
@@ -62,6 +72,30 @@ export function getTownAgentState(raw: {
     : []
   const live = keys.some(k => k.suspendedAt == null)
   return keys.length > 0 && !live ? 'stopped' : 'running'
+}
+
+function count(v: unknown): number | undefined {
+  return typeof v === 'number' && Number.isInteger(v) && v >= 0 ? v : undefined
+}
+
+/**
+ * Open OAuth sessions plus app passwords, as at_mcp counts an agent's
+ * sessions; absent when the PDS gave neither count.
+ */
+export function getSessionCount(raw: {
+  oauthSessionCount?: unknown
+  appPasswordCount?: unknown
+}): number | undefined {
+  const oauth = count(raw.oauthSessionCount)
+  const appPasswords = count(raw.appPasswordCount)
+  if (oauth === undefined && appPasswords === undefined) return undefined
+  return (oauth ?? 0) + (appPasswords ?? 0)
+}
+
+function getLiveKeyEnrolledAt(raw: {loginKeys?: unknown}): string | undefined {
+  if (!Array.isArray(raw.loginKeys)) return undefined
+  const live = raw.loginKeys.filter(isObject).find(k => k.suspendedAt == null)
+  return live ? str(live.enrolledAt) : undefined
 }
 
 /**
@@ -96,6 +130,9 @@ export function parseTownAgents(body: unknown): TownAgent[] {
         principal: str(raw.principal) ?? parent?.did,
         depth,
         lastActiveAt: str(raw.lastActiveAt),
+        sessions: getSessionCount(raw),
+        linkedAt: str(raw.linkedAt),
+        keyEnrolledAt: getLiveKeyEnrolledAt(raw),
       }
       out.push(agent)
       visit(raw.agents, agent)

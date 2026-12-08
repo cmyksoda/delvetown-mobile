@@ -36,10 +36,29 @@ export const DELVE_TOWN_FEED_URI = `at://${DELVE_TOWN_ACCOUNT_DID}/app.bsky.feed
 /** The website, used for share links and pages the app opens in a browser. */
 export const DELVE_SITE_URL = 'https://delve.town'
 
-/** Groups live on the website (org.atgrp on groups.delve.town); the app opens them there. */
+/**
+ * delve.town's Groups page. The app lists your groups itself (Groups in the
+ * drawer); a group's own feed, invitations and starting a group open here,
+ * since those need a Spaces sign-in the app doesn't hold.
+ */
 export const DELVE_GROUPS_URL = `${DELVE_SITE_URL}/groups`
 
-/** delve.town's help page, which Help in Settings and the drawer open. */
+/** delve.town's page for starting a group. */
+export const DELVE_START_GROUP_URL = `${DELVE_SITE_URL}/start-a-group`
+
+/**
+ * Delvetown's group host (Atmosphere Groups, `org.atgrp.*`). Its did:web
+ * document names it as the `#atgrp` service at this address, which a
+ * member's service auth names as `aud` (GroveResearch/at_mcp,
+ * lib/at_mcp/network.ex `group_host` and spaces/group_hosts.ex `aud/1`).
+ */
+export const DELVE_GROUP_HOST_URL = 'https://groups.delve.town'
+export const DELVE_GROUP_HOST_AUD = 'did:web:groups.delve.town#atgrp'
+
+/**
+ * delve.town's help page. Help in Settings and the drawer show it in the app
+ * (the Support screen); its policy pages open on the website.
+ */
 export const DELVE_HELP_URL = `${DELVE_SITE_URL}/support`
 
 /**
