@@ -1,4 +1,5 @@
 import {useEffect} from 'react'
+import {Keyboard} from 'react-native'
 import Animated, {
   Easing,
   useAnimatedStyle,
@@ -25,6 +26,32 @@ import {Globe_Stroke2_Corner0_Rounded as GlobeIcon} from '#/components/icons/Glo
 import * as Menu from '#/components/Menu'
 import {Text} from '#/components/Typography'
 import {useAnalytics} from '#/analytics'
+import {IS_ANDROID} from '#/env'
+
+/*
+ * On Android, a sheet presented while the keyboard is still closing can be
+ * dismissed by the window resizing under it, and the text field then takes
+ * the keyboard back: the screen jumps and no picker shows. So the keyboard is
+ * closed first and the sheet opened once it's gone (or after 400 ms, if no
+ * event comes). Elsewhere, and with no keyboard up, it opens at once.
+ */
+function openAfterKeyboard(open: () => void) {
+  if (!IS_ANDROID || !Keyboard.isVisible()) {
+    open()
+    return
+  }
+  let opened = false
+  const go = () => {
+    if (opened) return
+    opened = true
+    sub.remove()
+    clearTimeout(timer)
+    open()
+  }
+  const sub = Keyboard.addListener('keyboardDidHide', go)
+  const timer = setTimeout(go, 400)
+  Keyboard.dismiss()
+}
 
 export function PostLanguageSelect({
   currentLanguages: currentLanguagesProp,
@@ -68,7 +95,7 @@ export function PostLanguageSelect({
       <>
         <LanguageBtn
           currentLanguages={currentLanguages}
-          onPress={languageDialogControl.open}
+          onPress={() => openAfterKeyboard(() => languageDialogControl.open())}
           nudgeAt={nudgeAt}
         />
         <LanguageSelectDialog
@@ -94,6 +121,7 @@ export function PostLanguageSelect({
               currentLanguages={currentLanguages}
               nudgeAt={nudgeAt}
               {...props}
+              onPress={() => openAfterKeyboard(() => props.onPress())}
             />
           )}
         </Menu.Trigger>
