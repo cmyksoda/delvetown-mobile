@@ -21,7 +21,8 @@ import * as Dialog from '#/components/Dialog'
 import {NotificationSettingsDialog} from '#/components/dialogs/NotificationSettingsDialog'
 import {At_Stroke2_Corner2_Rounded as AtIcon} from '#/components/icons/At'
 import {BellRinging_Stroke2_Corner0_Rounded as BellRingingIcon} from '#/components/icons/BellRinging'
-import {Bubble_Stroke2_Corner2_Rounded as BubbleIcon} from '#/components/icons/Bubble'
+// delve.town shows a round bubble for replies here
+import {BubbleRound_Stroke2_Corner0_Rounded as BubbleIcon} from '#/components/icons/Bubble'
 import {Envelope_Stroke2_Corner2_Rounded as EnvelopeIcon} from '#/components/icons/Envelope'
 import {Haptic_Stroke2_Corner2_Rounded as HapticIcon} from '#/components/icons/Haptic'
 import {

@@ -3,7 +3,7 @@
 import {createSinglePathSVG} from './TEMPLATE'
 
 export const Loader_Stroke2_Corner0_Rounded = createSinglePathSVG({
-  path: 'M12 5a7 7 0 0 0-5.218 11.666A1 1 0 0 1 5.292 18a9 9 0 1 1 13.416 0 1 1 0 1 1-1.49-1.334A7 7 0 0 0 12 5Z',
-  viewBox: '0 0 24 24',
+  path: 'M224 128c0 53.02-42.98 96-96 96s-96-42.98-96-96c0-4.42 3.58-8 8-8s8 3.58 8 8c0 44.18 35.82 80 80 80s80-35.82 80-80-35.82-80-80-80c-4.42 0-8-3.58-8-8s3.58-8 8-8c53.02 0 96 42.98 96 96Z',
+  viewBox: '0 0 256 256',
   glyph: 'Loader_Stroke2_Corner0_Rounded',
 })

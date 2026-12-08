@@ -18,6 +18,7 @@ For the assets Bluesky itself owns, we are not treating anyone's past use as bad
 |---|---|---|---|
 | [`assets/illustrations/`](#1-commissioned-artwork--licensed-to-bluesky-only) | Owen D. Pomery, via Brilliant Artists Ltd | No | Replace |
 | [`assets/icons/ui/`](#2-licensed-icon-system--not-ours-to-pass-on) and Central icon glyphs in `bskyembed/assets/` except the Starter Pack mark | Iconists (David & Storm GbR) | No | Source your own |
+| `assets/icons/ui/` in Delvetown (see [Section 2](#2-licensed-icon-system--not-ours-to-pass-on)) | Phosphor Icons, MIT licensed | Yes, under Phosphor's MIT license | Keep the notice in [`assets/icons/PHOSPHOR-LICENSE`](./assets/icons/PHOSPHOR-LICENSE) |
 | [Bluesky-owned marks](#3-bluesky-trademarks-and-brand-assets) — app icons, logos, favicons, Attie | Bluesky Social PBC | No | Replace |
 | [`assets/kawaii.png`, `assets/kawaii_smol.png`](#4-community-and-contest-artwork--credited-but-not-ours-to-license) | [@sawaratsuki.bsky.social](https://bsky.app/profile/sawaratsuki.bsky.social) | No | Replace or remove |
 | [`assets/icons/brands/AppleLogo.svg`](#5-third-party-trademarks) | Apple Inc. | No | Rests on your own basis |
@@ -50,6 +51,8 @@ The landing-screen illustration, in light and dark variants, used by `src/view/c
 See [`assets/illustrations/README.md`](./assets/illustrations/README.md).
 
 ## 2. Licensed icon system — not ours to pass on
+
+> **Delvetown:** every glyph in `assets/icons/ui/` has been replaced with [Phosphor](https://phosphoricons.com) icons, the set delve.town uses, under the MIT license in [`assets/icons/PHOSPHOR-LICENSE`](./assets/icons/PHOSPHOR-LICENSE). Most are Phosphor icons as published. A few with no Phosphor match (`AspectRatio*`, `Loader`, `MagnifyingGlassX`, `RepostStrike`, and the two-icon `LikeRepost` and `RepostRepost`) were drawn from Phosphor's own shapes. The generated components in `src/components/icons/` and the glyph font in `assets/nano-icons/` are built from those files. The Central glyphs that may remain in `bskyembed/assets/` are not used by Delvetown. The text below is Bluesky's original notice.
 
 **`assets/icons/ui/` and the Central icon glyphs in `bskyembed/assets/`, except `bskyembed/assets/starterPack.svg`**
 

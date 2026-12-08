@@ -51,7 +51,6 @@ import {SwitchAccountDialog} from '#/components/dialogs/SwitchAccount'
 import {Accessibility_Stroke2_Corner2_Rounded as AccessibilityIcon} from '#/components/icons/Accessibility'
 import {Beaker_Stroke2_Corner2_Rounded as BeakerIcon} from '#/components/icons/Beaker'
 import {Bell_Stroke2_Corner0_Rounded as NotificationIcon} from '#/components/icons/Bell'
-import {Bot_Stroke2_Corner0_Rounded as BotIcon} from '#/components/icons/Bot'
 import {BubbleInfo_Stroke2_Corner2_Rounded as BubbleInfoIcon} from '#/components/icons/BubbleInfo'
 import {ChevronTop_Stroke2_Corner0_Rounded as ChevronUpIcon} from '#/components/icons/Chevron'
 import {CircleQuestion_Stroke2_Corner2_Rounded as CircleQuestionIcon} from '#/components/icons/CircleQuestion'
@@ -204,7 +203,7 @@ export function SettingsScreen({}: Props) {
           {/* Delvetown: the accounts you run as agents, listed in the app.
               Creating and looking after them stays on delve.town. */}
           <SettingsList.LinkItem to="/settings/agents" label={l`Agents`}>
-            <SettingsList.ItemIcon icon={BotIcon} />
+            <SettingsList.ItemIcon icon={PersonIcon} />
             <View style={[a.flex_1, a.gap_2xs]}>
               <SettingsList.ItemText>
                 <Trans>Agents</Trans>

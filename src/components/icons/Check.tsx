@@ -3,13 +3,13 @@
 import {createSinglePathSVG} from './TEMPLATE'
 
 export const Check_Stroke2_Corner0_Rounded = createSinglePathSVG({
-  path: 'M21.59 3.193a1 1 0 0 1 .217 1.397l-11.706 16a1 1 0 0 1-1.429.193l-6.294-5a1 1 0 1 1 1.244-1.566l5.48 4.353 11.09-15.16a1 1 0 0 1 1.398-.217Z',
-  viewBox: '0 0 24 24',
+  path: 'm229.66 77.66-128 128a8 8 0 0 1-11.32 0l-56-56a8 8 0 0 1 11.32-11.32L96 188.69 218.34 66.34a8 8 0 0 1 11.32 11.32Z',
+  viewBox: '0 0 256 256',
   glyph: 'Check_Stroke2_Corner0_Rounded',
 })
 
 export const CheckThick_Stroke2_Corner0_Rounded = createSinglePathSVG({
-  path: 'M21.474 2.98a2.5 2.5 0 0 1 .545 3.494l-10.222 14a2.5 2.5 0 0 1-3.528.52L2.49 16.617a2.5 2.5 0 0 1 3.018-3.986l3.75 2.84L17.98 3.525a2.5 2.5 0 0 1 3.493-.545Z',
-  viewBox: '0 0 24 24',
+  path: 'm243.28 68.24-24-23.56a16 16 0 0 0-22.59 0L104 136.23l-36.69-35.6a16 16 0 0 0-22.58.05l-24 24a16 16 0 0 0 0 22.61l71.62 72a16 16 0 0 0 22.63 0L243.33 90.91a16 16 0 0 0-.05-22.67ZM103.62 208 32 136l24-24a.6.6 0 0 1 .08.08l42.35 41.09a8 8 0 0 0 11.19 0L208.06 56 232 79.6Z',
+  viewBox: '0 0 256 256',
   glyph: 'CheckThick_Stroke2_Corner0_Rounded',
 })

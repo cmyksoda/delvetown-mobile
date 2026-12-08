@@ -1,34 +1,28 @@
 import {type StyleProp, type TextStyle, type ViewStyle} from 'react-native'
 import Svg, {Ellipse, Line, Path, Rect} from 'react-native-svg'
 
-// Copyright (c) 2020 Refactoring UI Inc.
-// https://github.com/tailwindlabs/heroicons/blob/master/LICENSE
+import {CircleInfo_Stroke2_Corner0_Rounded as CircleInfo} from '#/components/icons/CircleInfo'
+import {MagnifyingGlass_Stroke2_Corner0_Rounded as MagnifyingGlass} from '#/components/icons/MagnifyingGlass'
+
+// Delvetown: drawn with delve.town's own icon set, like the rest of the app
 export function MagnifyingGlassIcon({
   style,
   size,
-  strokeWidth = 2,
-  color = 'currentColor',
+  color,
 }: {
   style?: StyleProp<ViewStyle>
   size?: string | number
   strokeWidth?: number
   color?: string
 }) {
+  const px = Number(size || 24)
   return (
-    <Svg
-      fill="none"
-      viewBox="0 0 24 24"
-      strokeWidth={strokeWidth}
-      stroke={color}
-      width={size || 24}
-      height={size || 24}
-      style={style}>
-      <Path
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z"
-      />
-    </Svg>
+    <MagnifyingGlass
+      width={px}
+      height={px}
+      fill={color && color !== 'currentColor' ? color : undefined}
+      style={style}
+    />
   )
 }
 
@@ -184,31 +178,17 @@ export function RectTallIcon({
   )
 }
 
+// Delvetown: drawn with delve.town's own icon set, like the rest of the app
 export function InfoCircleIcon({
   style,
   size,
-  strokeWidth = 1.5,
 }: {
   style?: StyleProp<TextStyle>
   size?: string | number
   strokeWidth?: number
 }) {
-  return (
-    <Svg
-      fill="none"
-      viewBox="0 0 24 24"
-      strokeWidth={strokeWidth}
-      stroke="currentColor"
-      width={size}
-      height={size}
-      style={style}>
-      <Path
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        d="M11.25 11.25l.041-.02a.75.75 0 011.063.852l-.708 2.836a.75.75 0 001.063.853l.041-.021M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-9-3.75h.008v.008H12V8.25z"
-      />
-    </Svg>
-  )
+  const px = Number(size || 24)
+  return <CircleInfo width={px} height={px} style={style} />
 }
 
 export function HandIcon({

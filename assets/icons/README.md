@@ -1,3 +1,5 @@
+> **Delvetown:** the glyphs in [`ui/`](./ui/) are now [Phosphor](https://phosphoricons.com) icons, the set delve.town uses, under the MIT license in [`PHOSPHOR-LICENSE`](./PHOSPHOR-LICENSE). See [`ASSETS.md`](../../ASSETS.md#2-licensed-icon-system--not-ours-to-pass-on). The notice below is Bluesky's original text.
+
 **Rights holder: Iconists (David & Storm GbR).**
 
 The user-interface glyphs in [`ui/`](./ui/) come from their [Central icon system](https://iconists.co/central). Bluesky Social PBC licenses them for use in our own products. **That license is for our own use, and it does not extend to you.**

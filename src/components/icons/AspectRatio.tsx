@@ -3,19 +3,19 @@
 import {createSinglePathSVG} from './TEMPLATE'
 
 export const AspectRatio11_Stroke2_Corner0_Rounded = createSinglePathSVG({
-  path: 'M3 4a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V4Zm2 1v14h14V5H5Z',
-  viewBox: '0 0 24 24',
+  path: 'M56 40h144q16 0 16 16v144q0 16-16 16H56q-16 0-16-16V56q0-16 16-16Zm0 16v144h144V56Z',
+  viewBox: '0 0 256 256',
   glyph: 'AspectRatio11_Stroke2_Corner0_Rounded',
 })
 
 export const AspectRatio34_Stroke2_Corner0_Rounded = createSinglePathSVG({
-  path: 'M4 2c0-.552.41-1 .917-1h14.666c.507 0 .917.448.917 1v20c0 .552-.41 1-.917 1H4.917C4.41 23 4 22.552 4 22V2Zm1.833 1v18h12.834V3H5.833Z',
-  viewBox: '0 0 24 24',
+  path: 'M66 24h124q16 0 16 16v176q0 16-16 16H66q-16 0-16-16V40q0-16 16-16Zm0 16v176h124V40Z',
+  viewBox: '0 0 256 256',
   glyph: 'AspectRatio34_Stroke2_Corner0_Rounded',
 })
 
 export const AspectRatio43_Stroke2_Corner0_Rounded = createSinglePathSVG({
-  path: 'M2 20.5c-.552 0-1-.41-1-.917V4.917C1 4.41 1.448 4 2 4h20c.552 0 1 .41 1 .917v14.666c0 .507-.448.917-1 .917H2Zm1-1.833h18V5.833H3v12.834Z',
-  viewBox: '0 0 24 24',
+  path: 'M40 50h176q16 0 16 16v124q0 16-16 16H40q-16 0-16-16V66q0-16 16-16Zm0 16v124h176V66Z',
+  viewBox: '0 0 256 256',
   glyph: 'AspectRatio43_Stroke2_Corner0_Rounded',
 })

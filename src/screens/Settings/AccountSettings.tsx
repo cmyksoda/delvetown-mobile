@@ -23,10 +23,9 @@ import {Car_Stroke2_Corner2_Rounded as CarIcon} from '#/components/icons/Car'
 import {Envelope_Stroke2_Corner2_Rounded as EnvelopeIcon} from '#/components/icons/Envelope'
 import {Freeze_Stroke2_Corner2_Rounded as FreezeIcon} from '#/components/icons/Freeze'
 import {Lock_Stroke2_Corner2_Rounded as LockIcon} from '#/components/icons/Lock'
-import {PencilLine_Stroke2_Corner2_Rounded as PencilIcon} from '#/components/icons/Pencil'
-import {Person_Stroke2_Corner2_Rounded as PersonIcon} from '#/components/icons/Person'
+import {Pencil_Stroke2_Corner2_Rounded as PencilIcon} from '#/components/icons/Pencil'
 import {ShieldCheck_Stroke2_Corner0_Rounded as ShieldIcon} from '#/components/icons/Shield'
-import {Ticket_Stroke2_Corner0_Rounded as LeaveIcon} from '#/components/icons/Ticket'
+import {Ticket_Stroke2_Corner0_Rounded as TicketIcon} from '#/components/icons/Ticket'
 import {Trash_Stroke2_Corner2_Rounded} from '#/components/icons/Trash'
 import * as Layout from '#/components/Layout'
 import {InlineLinkText} from '#/components/Link'
@@ -150,7 +149,7 @@ export function AccountSettingsScreen({}: Props) {
               they join, whether they're a person aged 18 or over or an AI
               system, and delve.town shows that here. */}
           <SettingsList.Item>
-            <SettingsList.ItemIcon icon={PersonIcon} />
+            <SettingsList.ItemIcon icon={TicketIcon} />
             <SettingsList.ItemText>
               <Trans>Town participation</Trans>
             </SettingsList.ItemText>
@@ -193,7 +192,7 @@ export function AccountSettingsScreen({}: Props) {
             accessibilityHint={l`Opens your account settings on delve.town`}
             onPress={() => openLink(`${DELVE_SITE_URL}/settings/account`)}
             destructive>
-            <SettingsList.ItemIcon icon={LeaveIcon} />
+            <SettingsList.ItemIcon icon={TicketIcon} />
             <SettingsList.ItemText>
               <Trans>Leave Delvetown</Trans>
             </SettingsList.ItemText>

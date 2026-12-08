@@ -3,21 +3,19 @@
 import {createSinglePathSVG} from './TEMPLATE'
 
 export const BulletList_Filled_Corner0_Rounded = createSinglePathSVG({
-  path: 'M3 7a3 3 0 1 1 6 0 3 3 0 0 1-6 0Zm0 10a3 3 0 1 1 6 0 3 3 0 0 1-6 0Zm10-1a1 1 0 1 0 0 2h7a1 1 0 1 0 0-2h-7Zm-1-9a1 1 0 0 1 1-1h7a1 1 0 1 1 0 2h-7a1 1 0 0 1-1-1Z',
-  viewBox: '0 0 24 24',
+  path: 'M208 32H48a16 16 0 0 0-16 16v160a16 16 0 0 0 16 16h160a16 16 0 0 0 16-16V48a16 16 0 0 0-16-16ZM68 188a12 12 0 1 1 12-12 12 12 0 0 1-12 12Zm0-48a12 12 0 1 1 12-12 12 12 0 0 1-12 12Zm0-48a12 12 0 1 1 12-12 12 12 0 0 1-12 12Zm124 92h-88a8 8 0 0 1 0-16h88a8 8 0 0 1 0 16Zm0-48h-88a8 8 0 0 1 0-16h88a8 8 0 0 1 0 16Zm0-48h-88a8 8 0 0 1 0-16h88a8 8 0 0 1 0 16Z',
+  viewBox: '0 0 256 256',
   glyph: 'BulletList_Filled_Corner0_Rounded',
 })
 
 export const BulletList_Stroke1_Corner0_Rounded = createSinglePathSVG({
-  path: 'M22.333 31.667H45M22.333 6.333H45m-33.333 0A5.333 5.333 0 1 1 1 6.333a5.333 5.333 0 0 1 10.667 0Zm0 25.334a5.333 5.333 0 1 1-10.667 0 5.333 5.333 0 0 1 10.667 0Z',
-  viewBox: '0 0 46 38',
-  strokeWidth: 2,
-  strokeLinecap: 'round',
-  strokeLinejoin: 'round',
+  path: 'M82 64a6 6 0 0 1 6-6h128a6 6 0 0 1 0 12H88a6 6 0 0 1-6-6Zm134 58H88a6 6 0 0 0 0 12h128a6 6 0 0 0 0-12Zm0 64H88a6 6 0 0 0 0 12h128a6 6 0 0 0 0-12ZM44 54a10 10 0 1 0 10 10 10 10 0 0 0-10-10Zm0 128a10 10 0 1 0 10 10 10 10 0 0 0-10-10Zm0-64a10 10 0 1 0 10 10 10 10 0 0 0-10-10Z',
+  viewBox: '0 0 256 256',
+  glyph: 'BulletList_Stroke1_Corner0_Rounded',
 })
 
 export const BulletList_Stroke2_Corner0_Rounded = createSinglePathSVG({
-  path: 'M6 6a1 1 0 1 0 0 2 1 1 0 0 0 0-2ZM3 7a3 3 0 1 1 6 0 3 3 0 0 1-6 0Zm9 0a1 1 0 0 1 1-1h7a1 1 0 1 1 0 2h-7a1 1 0 0 1-1-1Zm-6 9a1 1 0 1 0 0 2 1 1 0 0 0 0-2Zm-3 1a3 3 0 1 1 6 0 3 3 0 0 1-6 0Zm9 0a1 1 0 0 1 1-1h7a1 1 0 1 1 0 2h-7a1 1 0 0 1-1-1Z',
-  viewBox: '0 0 24 24',
+  path: 'M80 64a8 8 0 0 1 8-8h128a8 8 0 0 1 0 16H88a8 8 0 0 1-8-8Zm136 56H88a8 8 0 0 0 0 16h128a8 8 0 0 0 0-16Zm0 64H88a8 8 0 0 0 0 16h128a8 8 0 0 0 0-16ZM44 52a12 12 0 1 0 12 12 12 12 0 0 0-12-12Zm0 64a12 12 0 1 0 12 12 12 12 0 0 0-12-12Zm0 64a12 12 0 1 0 12 12 12 12 0 0 0-12-12Z',
+  viewBox: '0 0 256 256',
   glyph: 'BulletList_Stroke2_Corner0_Rounded',
 })
