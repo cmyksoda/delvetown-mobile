@@ -1,9 +1,17 @@
 name: Android app
 
 # Builds an installable Delvetown APK for 64-bit Android phones (and x86_64,
-# for emulators and some Chromebooks), then opens it on an emulator. It is signed
-# with React Native's standard test key, so each new build installs over the
-# last one. Download it from the run's Artifacts.
+# for emulators and some Chromebooks), then opens it on an emulator. Download it
+# from the run's Artifacts.
+#
+# It is signed with the key in two repository secrets (Settings, Secrets and
+# variables, Actions), the same pair WiiJukebox uses:
+#   ANDROID_SIGNING_KEYSTORE    the .jks file, base64 encoded
+#   ANDROID_SIGNING_PROPERTIES  its keystore.properties (storePassword, keyAlias,
+#                               keyPassword; storeFile is ignored)
+# Without them it keeps React Native's standard test key. Android only installs
+# an update signed with the same key as the installed app, so switching keys
+# means uninstalling the old app first.
 on:
   push:
     branches: [duet]
@@ -61,6 +69,48 @@ jobs:
       - name: 🏗️ Build the APK
         working-directory: android
         run: ./gradlew :app:assembleRelease -PreactNativeArchitectures=arm64-v8a,x86_64 --no-daemon --stacktrace
+      - name: 🔏 Sign the APK
+        env:
+          KEYSTORE: ${{ secrets.ANDROID_SIGNING_KEYSTORE }}
+          PROPERTIES: ${{ secrets.ANDROID_SIGNING_PROPERTIES }}
+        run: |
+          apk=android/app/build/outputs/apk/release/app-release.apk
+          tools=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n 1)
+          if [ -z "$KEYSTORE" ] || [ -z "$PROPERTIES" ]; then
+            echo "::warning::The signing secrets aren't set, so this APK keeps React Native's test key."
+          else
+            setting() { printf '%s\n' "$PROPERTIES" | tr -d '\r' | sed -n "s/^$1[[:space:]]*=[[:space:]]*//p" | head -n 1; }
+            key_alias=$(setting keyAlias)
+            store_password=$(setting storePassword)
+            key_password=$(setting keyPassword)
+            [ -n "$key_password" ] || key_password=$store_password
+            if [ -z "$key_alias" ] || [ -z "$store_password" ]; then
+              echo "::error::ANDROID_SIGNING_PROPERTIES needs keyAlias and storePassword lines."
+              exit 1
+            fi
+            # Only the whole secret is hidden in the log on its own, so hide the
+            # passwords as well before anything could print them.
+            echo "::add-mask::$store_password"
+            echo "::add-mask::$key_password"
+            keystore="$RUNNER_TEMP/release.jks"
+            trap 'rm -f "$keystore"' EXIT
+            printf '%s' "$KEYSTORE" | base64 -d > "$keystore"
+            # Page-align the native libraries before signing, as apksigner expects.
+            "$tools/zipalign" -P 16 -f 4 "$apk" "$RUNNER_TEMP/aligned.apk" \
+              || "$tools/zipalign" -p -f 4 "$apk" "$RUNNER_TEMP/aligned.apk"
+            # The passwords travel in the environment, where the process list doesn't show them.
+            STORE_PASSWORD="$store_password" KEY_PASSWORD="$key_password" \
+              "$tools/apksigner" sign --ks "$keystore" --ks-key-alias "$key_alias" \
+              --ks-pass env:STORE_PASSWORD --key-pass env:KEY_PASSWORD \
+              --out "$apk" "$RUNNER_TEMP/aligned.apk"
+            rm -f "$RUNNER_TEMP/aligned.apk" "$apk.idsig"
+            echo "Signed with the key from the repository secrets."
+          fi
+          "$tools/apksigner" verify "$apk"
+          "$tools/zipalign" -c -P 16 4 "$apk" > /dev/null 2>&1 \
+            || echo "::warning::The native libraries aren't aligned for phones with 16 KB memory pages."
+          # Only the certificate's fingerprint: its name fields could hold personal details.
+          "$tools/apksigner" verify --print-certs "$apk" | sed -n 's/^Signer #1 certificate SHA-256 digest: /Signing certificate SHA-256: /p'
       - name: 🔎 Check the APK
         run: |
           aapt2=$(ls "$ANDROID_HOME"/build-tools/*/aapt2 | sort -V | tail -n 1)
