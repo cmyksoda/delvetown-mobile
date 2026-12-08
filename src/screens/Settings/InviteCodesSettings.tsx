@@ -24,6 +24,7 @@ import {InlineLinkText} from '#/components/Link'
 import {Loader} from '#/components/Loader'
 import * as Toast from '#/components/Toast'
 import {Text} from '#/components/Typography'
+import {IS_WEB} from '#/env'
 
 type Props = NativeStackScreenProps<
   CommonNavigatorParams,
@@ -138,18 +139,13 @@ function InviteCodeRow({
         t.atoms.border_contrast_low,
       ]}>
       <View style={[a.flex_1, a.gap_2xs]}>
-        <Text
-          selectable
-          style={[
-            a.text_md,
-            a.font_semi_bold,
-            !usable && [
-              t.atoms.text_contrast_medium,
-              {textDecorationLine: 'line-through'},
-            ],
-          ]}>
-          {code.code}
-        </Text>
+        {usable ? (
+          <Text selectable style={[a.text_md, a.font_semi_bold]}>
+            {code.code}
+          </Text>
+        ) : (
+          <StruckCode>{code.code}</StruckCode>
+        )}
         {code.uses.map(use => {
           const handle = handleByDid.get(use.usedBy)
           const who = handle ? (
@@ -192,6 +188,43 @@ function InviteCodeRow({
           </ButtonText>
         </Button>
       )}
+    </View>
+  )
+}
+
+/**
+ * A used code, crossed out as delve.town crosses it out. Android's text
+ * doesn't reliably draw `line-through` (it didn't on the 8:04 PM build), so
+ * on native the line is drawn over the text instead.
+ */
+function StruckCode({children}: {children: string}) {
+  const t = useTheme()
+  const color = t.atoms.text_contrast_medium.color
+
+  if (IS_WEB) {
+    return (
+      <Text
+        style={[
+          a.text_md,
+          a.font_semi_bold,
+          {color},
+          {textDecorationLine: 'line-through', textDecorationColor: color},
+        ]}>
+        {children}
+      </Text>
+    )
+  }
+
+  return (
+    <View style={[a.self_start, a.justify_center]}>
+      <Text style={[a.text_md, a.font_semi_bold, {color}]}>{children}</Text>
+      <View
+        pointerEvents="none"
+        style={[
+          a.absolute,
+          {left: 0, right: 0, top: '54%', height: 1.5, backgroundColor: color},
+        ]}
+      />
     </View>
   )
 }
