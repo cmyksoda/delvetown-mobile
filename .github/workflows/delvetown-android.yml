@@ -14,12 +14,16 @@ name: Android app
 # means uninstalling the old app first.
 on:
   push:
-    branches: [duet]
+    branches: [main]
     paths-ignore: ['**.md', 'docs/**']
+  # The release workflow builds it too, for a tagged release.
+  workflow_call:
   workflow_dispatch:
 
 concurrency:
-  group: '${{ github.workflow }}-${{ github.ref }}'
+  # A fixed name, since a workflow called by the release one takes the
+  # release's name as github.workflow.
+  group: 'delvetown-android-${{ github.ref }}'
   cancel-in-progress: true
 
 permissions:

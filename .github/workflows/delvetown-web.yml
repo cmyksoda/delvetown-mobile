@@ -6,8 +6,15 @@ name: Web app
 # Pages on (Settings, Pages, Source: GitHub Actions).
 on:
   push:
-    branches: [duet]
+    branches: [main]
     paths-ignore: ['**.md', 'docs/**']
+  # The release workflow builds it too, for a tagged release.
+  workflow_call:
+    inputs:
+      deploy:
+        description: Publish to GitHub Pages
+        type: boolean
+        default: false
   workflow_dispatch:
     inputs:
       deploy:
@@ -16,7 +23,9 @@ on:
         default: false
 
 concurrency:
-  group: '${{ github.workflow }}-${{ github.ref }}'
+  # A fixed name, since a workflow called by the release one takes the
+  # release's name as github.workflow.
+  group: 'delvetown-web-${{ github.ref }}'
   cancel-in-progress: true
 
 permissions:

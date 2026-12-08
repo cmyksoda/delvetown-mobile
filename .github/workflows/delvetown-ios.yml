@@ -7,12 +7,21 @@ name: iPhone app
 #    simulator service that takes a simulator build.
 on:
   push:
-    branches: [duet]
+    branches: [main]
     paths-ignore: ['**.md', 'docs/**']
+  # The release workflow builds it too, for a tagged release.
+  workflow_call:
+    inputs:
+      device_only:
+        description: Build only the sideload .ipa, not the simulator app
+        type: boolean
+        default: false
   workflow_dispatch:
 
 concurrency:
-  group: '${{ github.workflow }}-${{ github.ref }}'
+  # A fixed name, since a workflow called by the release one takes the
+  # release's name as github.workflow.
+  group: 'delvetown-ios-${{ github.ref }}'
   cancel-in-progress: true
 
 permissions:
@@ -27,7 +36,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        target: [device, simulator]
+        target: ${{ fromJSON(inputs.device_only && '["device"]' || '["device", "simulator"]') }}
     env:
       EAS_BUILD_PLATFORM: ios
       EXPO_PUBLIC_ENV: production

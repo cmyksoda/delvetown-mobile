@@ -1,11 +1,11 @@
 name: Delvetown checks
 
-# Lint, type checks and tests for the Delvetown branch.
+# Lint, type checks and tests for Delvetown Mobile.
 on:
   push:
-    branches: [duet]
+    branches: [main]
   pull_request:
-    branches: [duet]
+    branches: [main]
   workflow_dispatch:
 
 concurrency:
