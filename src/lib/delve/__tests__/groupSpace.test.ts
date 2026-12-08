@@ -178,6 +178,18 @@ describe('toGroupLike', () => {
     })
     expect(toGroupLike(record({}))).toBeUndefined()
   })
+
+  it('reads a group repost the same way, since it points at a post alike', () => {
+    expect(
+      toGroupLike(
+        record({
+          $type: 'town.delve.feed.repost',
+          subject: {uri: 'at:space/y', cid: 'c'},
+          createdAt: '2026-12-08T19:00:00.000Z',
+        }),
+      )?.subject,
+    ).toBe('at:space/y')
+  })
 })
 
 describe('parseSpaceRecords', () => {

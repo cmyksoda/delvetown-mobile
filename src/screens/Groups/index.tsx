@@ -143,11 +143,16 @@ export function GroupsScreen({}: Props) {
         <Section title={l`Invitations`}>
           {invites.data && invites.data.length === 0 ? (
             <Text
-              style={[a.text_md, a.leading_snug, t.atoms.text_contrast_medium]}>
+              style={[
+                a.px_lg,
+                a.text_md,
+                a.leading_snug,
+                t.atoms.text_contrast_medium,
+              ]}>
               <Trans>No invitations right now.</Trans>
             </Text>
           ) : invites.data ? (
-            <View style={[a.gap_2xs, {marginHorizontal: -8}]}>
+            <View>
               {invites.data.map(invite => (
                 <InviteRow
                   key={invite.group.did}
@@ -159,7 +164,12 @@ export function GroupsScreen({}: Props) {
             </View>
           ) : (
             <Text
-              style={[a.text_md, a.leading_snug, t.atoms.text_contrast_medium]}>
+              style={[
+                a.px_lg,
+                a.text_md,
+                a.leading_snug,
+                t.atoms.text_contrast_medium,
+              ]}>
               <Trans>
                 Group invitations arrive in your invite inbox on delve.town.{' '}
                 <Text
@@ -175,22 +185,29 @@ export function GroupsScreen({}: Props) {
 
         <Section title={l`Your spaces`}>
           {isPending ? (
-            <View style={[a.py_lg, a.align_start]}>
+            <View style={[a.px_lg, a.py_lg, a.align_start]}>
               <Loader size="lg" />
             </View>
           ) : error ? (
-            <GroupsError
-              error={error}
-              onRetry={() => void refetch()}
-              onOpenSite={openSite}
-            />
+            <View style={[a.px_lg]}>
+              <GroupsError
+                error={error}
+                onRetry={() => void refetch()}
+                onOpenSite={openSite}
+              />
+            </View>
           ) : (!groups || groups.length === 0) && myAgents.length === 0 ? (
             <Text
-              style={[a.text_md, a.leading_snug, t.atoms.text_contrast_medium]}>
+              style={[
+                a.px_lg,
+                a.text_md,
+                a.leading_snug,
+                t.atoms.text_contrast_medium,
+              ]}>
               <Trans>You're not in any groups yet.</Trans>
             </Text>
           ) : (
-            <View style={[a.gap_2xs, {marginHorizontal: -8}]}>
+            <View>
               {(groups ?? []).map(group => (
                 <GroupRow
                   key={group.did}
@@ -222,6 +239,22 @@ export function GroupsScreen({}: Props) {
             </View>
           )}
         </Section>
+
+        {!isPending && !error && (
+          <View style={[a.px_lg, a.pt_2xl, a.pb_2xl, a.gap_xs]}>
+            <Text role="heading" style={[a.text_md, a.font_semi_bold]}>
+              <Trans>Delvetown's notification service</Trans>
+            </Text>
+            <Text
+              style={[a.text_sm, a.leading_snug, t.atoms.text_contrast_medium]}>
+              <Trans>
+                Delvetown's notification service can read your invitations, so
+                you hear about them while you're away. To stop it, contact
+                support.
+              </Trans>
+            </Text>
+          </View>
+        )}
       </Layout.Content>
     </Layout.Screen>
   )
@@ -236,10 +269,15 @@ function Section({
 }) {
   const t = useTheme()
   return (
-    <View style={[a.px_lg, a.pt_lg, a.gap_xs]}>
+    <View style={[a.pt_lg, a.gap_sm]}>
       <Text
         role="heading"
-        style={[a.text_sm, a.font_semi_bold, t.atoms.text_contrast_medium]}>
+        style={[
+          a.px_lg,
+          a.text_sm,
+          a.font_semi_bold,
+          t.atoms.text_contrast_medium,
+        ]}>
         {title}
       </Text>
       {children}
@@ -257,19 +295,23 @@ function useLevelLabel() {
         : l`Mentions and replies`
 }
 
+/**
+ * One row, as delve.town lists them: edge to edge with a line above, the
+ * title, then each line under it (a handle, then notifications).
+ */
 function Row({
   label,
   hint,
   avatar,
   title,
-  subtitle,
+  lines,
   onPress,
 }: {
   label: string
   hint: string
   avatar: React.ReactNode
   title: string
-  subtitle?: string
+  lines: string[]
   onPress: () => void
 }) {
   const t = useTheme()
@@ -282,8 +324,10 @@ function Row({
             a.flex_row,
             a.align_center,
             a.gap_md,
-            a.p_sm,
-            a.rounded_md,
+            a.px_lg,
+            a.py_md,
+            a.border_t,
+            t.atoms.border_contrast_low,
             (hovered || pressed) && t.atoms.bg_contrast_25,
           ]}>
           {avatar}
@@ -293,17 +337,19 @@ function Row({
               numberOfLines={1}>
               {title}
             </Text>
-            {subtitle && (
+            {lines.map((line, i) => (
               <Text
+                key={i}
                 style={[
                   a.text_sm,
                   a.leading_snug,
                   t.atoms.text_contrast_medium,
+                  i > 0 && a.pt_2xs,
                 ]}
                 numberOfLines={2}>
-                {subtitle}
+                {line}
               </Text>
-            )}
+            ))}
           </View>
         </View>
       )}
@@ -334,9 +380,10 @@ function GroupRow({
       hint={l`Opens this group`}
       avatar={<GroupAvatar size={40} avatar={avatar} />}
       title={name}
-      subtitle={
-        level ? l`Notifications: ${levelLabel(level)}` : (handle ?? undefined)
-      }
+      lines={[
+        handle,
+        level ? l`Notifications: ${levelLabel(level)}` : undefined,
+      ].filter((line): line is string => !!line)}
       onPress={onPress}
     />
   )
@@ -360,7 +407,7 @@ function AgentSpaceRow({
       hint={l`Opens your agent's profile`}
       avatar={<UserAvatar type="user" size={40} avatar={avatar} />}
       title={title}
-      subtitle={l`Your agent`}
+      lines={[l`Your agent`]}
       onPress={onPress}
     />
   )
@@ -388,7 +435,7 @@ function InviteRow({
       hint={l`Opens your invitations on delve.town`}
       avatar={<GroupAvatar size={40} avatar={avatar} />}
       title={name}
-      subtitle={invite.message || l`You're invited to join.`}
+      lines={[invite.message || l`You're invited to join.`]}
       onPress={onPress}
     />
   )

@@ -1,6 +1,6 @@
 import {useMemo, useState} from 'react'
 import {RefreshControl, View} from 'react-native'
-import type Animated from 'react-native-reanimated';
+import type Animated from 'react-native-reanimated'
 import {useAnimatedRef} from 'react-native-reanimated'
 import * as ExpoClipboard from 'expo-clipboard'
 import {Image} from 'expo-image'
@@ -9,6 +9,7 @@ import {plural} from '@lingui/core/macro'
 import {Trans, useLingui} from '@lingui/react/macro'
 import {useNavigation} from '@react-navigation/native'
 
+import {AnimatedLikeIcon} from '#/lib/custom-animations/LikeIcon'
 import {delveGroupUrl} from '#/lib/delve/config'
 import {
   DEFAULT_GROUP_NOTIFICATION_LEVEL,
@@ -17,6 +18,7 @@ import {
   type GroupMember,
   type GroupNotificationLevel,
   type GroupPost,
+  spaceRecordKey,
   townErrorMessage,
   townErrorName,
 } from '#/lib/delve/groupSpace'
@@ -31,13 +33,16 @@ import {sanitizeDisplayName} from '#/lib/strings/display-names'
 import {sanitizeHandle} from '#/lib/strings/handles'
 import {
   useCreateGroupPostMutation,
+  useDeleteGroupPostMutation,
   useGroupImageQuery,
   useGroupLikesQuery,
   useGroupMembersQuery,
   useGroupNotificationLevelsQuery,
   useGroupPostsQuery,
+  useGroupRepostsQuery,
   useSetGroupNotificationLevelMutation,
   useToggleGroupLikeMutation,
+  useToggleGroupRepostMutation,
   useTownGroupQuery,
 } from '#/state/queries/delve-groups'
 import {
@@ -49,22 +54,28 @@ import {TimeElapsed} from '#/view/com/util/TimeElapsed'
 import {UserAvatar} from '#/view/com/util/UserAvatar'
 import {atoms as a, useTheme} from '#/alf'
 import {Button, ButtonIcon, ButtonText} from '#/components/Button'
+import {useDialogControl} from '#/components/Dialog'
 import * as TextField from '#/components/forms/TextField'
 import {
   Bell_Stroke2_Corner0_Rounded as BellIcon,
   Bell2Off_Stroke2_Corner0_Rounded as BellOffIcon,
   BellRinging_Stroke2_Corner0_Rounded as BellRingingIcon,
 } from '#/components/icons/Bell'
-import {Bubble_Stroke2_Corner2_Rounded as ReplyIcon} from '#/components/icons/Bubble'
+import {ChainLink_Stroke2_Corner0_Rounded as ChainLinkIcon} from '#/components/icons/ChainLink'
 import {DotGrid3x1_Stroke2_Corner0_Rounded as DotsIcon} from '#/components/icons/DotGrid'
-import {
-  Heart2_Filled_Stroke2_Corner0_Rounded as HeartFilledIcon,
-  Heart2_Stroke2_Corner0_Rounded as HeartIcon,
-} from '#/components/icons/Heart2'
 import {PersonPlus_Stroke2_Corner0_Rounded as PersonPlusIcon} from '#/components/icons/Person'
+import {Reply_Stroke2_Corner0_Rounded as ReplyIcon} from '#/components/icons/Reply'
+import {Repost_Stroke2_Corner3_Rounded as RepostIcon} from '#/components/icons/Repost'
+import {Trash_Stroke2_Corner0_Rounded as TrashIcon} from '#/components/icons/Trash'
 import * as Layout from '#/components/Layout'
 import {Loader} from '#/components/Loader'
 import * as Menu from '#/components/Menu'
+import {
+  PostControlButton,
+  PostControlButtonIcon,
+  PostControlButtonText,
+} from '#/components/PostControls/PostControlButton'
+import * as Prompt from '#/components/Prompt'
 import {RichText} from '#/components/RichText'
 import * as Toast from '#/components/Toast'
 import {Text} from '#/components/Typography'
@@ -118,6 +129,10 @@ export function GroupScreen({route}: Props) {
     groupDid,
     group?.viewer.member ? space : undefined,
   )
+  const reposts = useGroupRepostsQuery(
+    groupDid,
+    group?.viewer.member ? space : undefined,
+  )
   const members = useGroupMembersQuery(
     groupDid,
     !!group && group.memberCount !== undefined,
@@ -158,6 +173,7 @@ export function GroupScreen({route}: Props) {
         groupQuery.refetch(),
         posts.refetch(),
         likes.refetch(),
+        reposts.refetch(),
         members.refetch(),
         refetchProfiles(),
       ])
@@ -228,6 +244,7 @@ export function GroupScreen({route}: Props) {
                 posts={allPosts}
                 postsQuery={posts}
                 likes={likes.data ?? []}
+                reposts={reposts.data ?? []}
                 profiles={profiles}
                 onOpenSite={() => openLink(siteUrl, true)}
                 onScrollToTop={() =>
@@ -301,7 +318,9 @@ function GroupHeader({
     group.memberCount !== undefined
       ? plural(group.memberCount, {one: '# member', other: '# members'})
       : undefined,
-    group.viewer.roles.length > 0 ? group.viewer.roles.join(', ') : undefined,
+    // As on delve.town: "1 member · admin". Every member is a member, so
+    // only the roles beyond that are named.
+    group.viewer.roles.filter(r => r !== 'member').join(', ') || undefined,
   ]
     .filter(Boolean)
     .join(' · ')
@@ -322,11 +341,9 @@ function GroupHeader({
               accessibilityHint={l`Opens this group on delve.town to invite someone`}
               size="small"
               color="secondary"
+              shape="round"
               onPress={() => onOpenSite('members')}>
               <ButtonIcon icon={PersonPlusIcon} />
-              <ButtonText>
-                <Trans>Invite</Trans>
-              </ButtonText>
             </Button>
           )}
           {group.viewer.member && (
@@ -488,7 +505,7 @@ function Tabs({tab, onSelect}: {tab: Tab; onSelect: (tab: Tab) => void}) {
   return (
     <View
       accessibilityRole="tablist"
-      style={[a.flex_row, a.border_b, t.atoms.border_contrast_low, a.px_sm]}>
+      style={[a.flex_row, a.border_b, t.atoms.border_contrast_low]}>
       {tabs.map(([key, label]) => {
         const selected = key === tab
         return (
@@ -497,26 +514,34 @@ function Tabs({tab, onSelect}: {tab: Tab; onSelect: (tab: Tab) => void}) {
             label={label}
             accessibilityRole="tab"
             accessibilityState={{selected}}
+            style={[a.flex_1]}
             onPress={() => onSelect(key)}>
             {({hovered, pressed}) => (
               <View
                 style={[
-                  a.px_md,
-                  a.pt_sm,
-                  a.pb_sm,
-                  {borderBottomWidth: 3},
-                  selected
-                    ? {borderBottomColor: t.palette.primary_500}
-                    : {borderBottomColor: 'transparent'},
+                  a.flex_1,
+                  a.align_center,
                   (hovered || pressed) && t.atoms.bg_contrast_25,
                 ]}>
-                <Text
+                <View
                   style={[
-                    a.text_md,
-                    selected ? a.font_semi_bold : t.atoms.text_contrast_medium,
+                    a.pt_md,
+                    a.pb_sm,
+                    {borderBottomWidth: 3},
+                    selected
+                      ? {borderBottomColor: t.palette.primary_500}
+                      : {borderBottomColor: 'transparent'},
                   ]}>
-                  {label}
-                </Text>
+                  <Text
+                    style={[
+                      a.text_md,
+                      selected
+                        ? a.font_semi_bold
+                        : t.atoms.text_contrast_medium,
+                    ]}>
+                    {label}
+                  </Text>
+                </View>
               </View>
             )}
           </Button>
@@ -565,6 +590,7 @@ function Discussion({
   posts,
   postsQuery,
   likes,
+  reposts,
   profiles,
   onOpenSite,
   onScrollToTop,
@@ -574,6 +600,7 @@ function Discussion({
   posts: GroupPost[]
   postsQuery: ReturnType<typeof useGroupPostsQuery>
   likes: GroupLike[]
+  reposts: GroupLike[]
   profiles: Map<string, Profile>
   onOpenSite: () => void
   onScrollToTop: () => void
@@ -584,21 +611,20 @@ function Discussion({
   const [replying, setReplying] = useState<Replying | undefined>()
   const space = group.feedSpace
   const {mutate: toggleLike} = useToggleGroupLikeMutation(group.did, space)
+  const {mutate: toggleRepost} = useToggleGroupRepostMutation(group.did, space)
+  const {mutate: deletePost} = useDeleteGroupPostMutation(group.did, space)
 
   const threads = useMemo(() => threadsOf(posts), [posts])
-  const likeCounts = useMemo(() => {
-    const map = new Map<string, number>()
-    for (const like of likes)
-      map.set(like.subject, (map.get(like.subject) ?? 0) + 1)
-    return map
-  }, [likes])
-  const myLikes = useMemo(() => {
-    const map = new Map<string, GroupLike>()
-    for (const like of likes) {
-      if (like.author === currentAccount?.did) map.set(like.subject, like)
-    }
-    return map
-  }, [likes, currentAccount?.did])
+  const likeCounts = useMemo(() => countBySubject(likes), [likes])
+  const repostCounts = useMemo(() => countBySubject(reposts), [reposts])
+  const myLikes = useMemo(
+    () => mineBySubject(likes, currentAccount?.did),
+    [likes, currentAccount?.did],
+  )
+  const myReposts = useMemo(
+    () => mineBySubject(reposts, currentAccount?.did),
+    [reposts, currentAccount?.did],
+  )
 
   if (!group.viewer.member) {
     return (
@@ -620,12 +646,46 @@ function Discussion({
 
   const onLike = (post: GroupPost) => {
     toggleLike(
-      {post: {uri: post.uri, cid: post.cid}, myLike: myLikes.get(post.uri)},
+      {post: {uri: post.uri, cid: post.cid}, mine: myLikes.get(post.uri)},
       {
         onError: e => {
           const code = townErrorName(e)
           Toast.show(
             code ? l`Couldn't like that (${code})` : l`Couldn't like that`,
+            {type: 'error'},
+          )
+        },
+      },
+    )
+  }
+
+  const onRepost = (post: GroupPost) => {
+    toggleRepost(
+      {post: {uri: post.uri, cid: post.cid}, mine: myReposts.get(post.uri)},
+      {
+        onError: e => {
+          const code = townErrorName(e)
+          Toast.show(
+            code ? l`Couldn't repost that (${code})` : l`Couldn't repost that`,
+            {type: 'error'},
+          )
+        },
+      },
+    )
+  }
+
+  const onDelete = (post: GroupPost) => {
+    if (replying?.parent.uri === post.uri) setReplying(undefined)
+    deletePost(
+      {uri: post.uri},
+      {
+        onSuccess: () => Toast.show(l`Post deleted`, {type: 'success'}),
+        onError: e => {
+          const code = townErrorName(e)
+          Toast.show(
+            code
+              ? l`Couldn't delete that post (${code})`
+              : l`Couldn't delete that post`,
             {type: 'error'},
           )
         },
@@ -639,6 +699,7 @@ function Discussion({
         group={group}
         post={post}
         isReply={isReply}
+        isMine={post.author === currentAccount?.did}
         profile={profiles.get(post.author)}
         parentAuthor={
           isReply && post.reply && post.reply.parent.uri !== root.uri
@@ -649,8 +710,12 @@ function Discussion({
         }
         likeCount={likeCounts.get(post.uri) ?? 0}
         liked={myLikes.has(post.uri)}
-        replyCount={isReply ? undefined : threadsReplyCount(threads, post.uri)}
+        repostCount={repostCounts.get(post.uri) ?? 0}
+        reposted={myReposts.has(post.uri)}
+        replyCount={isReply ? 0 : threadsReplyCount(threads, post.uri)}
         onLike={() => onLike(post)}
+        onRepost={() => onRepost(post)}
+        onDelete={() => onDelete(post)}
         onReply={() => {
           // The box sits at the top, clear of the keyboard.
           setReplying({root, parent: post})
@@ -740,6 +805,27 @@ function Discussion({
   )
 }
 
+/** How many likes (or reposts) each post has, by its URI. */
+function countBySubject(marks: GroupLike[]): Map<string, number> {
+  const map = new Map<string, number>()
+  for (const mark of marks) {
+    map.set(mark.subject, (map.get(mark.subject) ?? 0) + 1)
+  }
+  return map
+}
+
+/** Your own like (or repost) of each post, by the post's URI. */
+function mineBySubject(
+  marks: GroupLike[],
+  me: string | undefined,
+): Map<string, GroupLike> {
+  const map = new Map<string, GroupLike>()
+  for (const mark of marks) {
+    if (me && mark.author === me) map.set(mark.subject, mark)
+  }
+  return map
+}
+
 function threadsReplyCount(threads: Thread[], uri: string): number {
   return threads.find(th => th.root.uri === uri)?.replies.length ?? 0
 }
@@ -820,7 +906,7 @@ function GroupComposer({
           multiline
           autoFocus={autoFocus}
           editable={!isPending}
-          style={[{minHeight: replying ? 56 : 72}]}
+          style={[{minHeight: replying ? 64 : 88}]}
         />
       </TextField.Root>
       <View style={[a.flex_row, a.justify_end, a.gap_sm]}>
@@ -872,27 +958,36 @@ function GroupPostItem({
   group,
   post,
   isReply,
+  isMine,
   profile,
   parentAuthor,
   likeCount,
   liked,
+  repostCount,
+  reposted,
   replyCount,
   onLike,
+  onRepost,
+  onDelete,
   onReply,
 }: {
   group: GroupDetail
   post: GroupPost
   isReply: boolean
+  isMine: boolean
   profile?: Profile
   parentAuthor?: Profile
   likeCount: number
   liked: boolean
-  replyCount?: number
+  repostCount: number
+  reposted: boolean
+  replyCount: number
   onLike: () => void
+  onRepost: () => void
+  onDelete: () => void
   onReply: () => void
 }) {
   const t = useTheme()
-  const {t: l} = useLingui()
   const navigation = useNavigation<NavigationProp>()
   const rt = useMemo(() => richTextOf(post), [post])
   const name = displayNameOf(profile, post.author)
@@ -977,36 +1072,214 @@ function GroupPostItem({
             ))}
           </View>
         )}
-        <View style={[a.flex_row, a.align_center, a.gap_lg, a.pt_xs]}>
-          <Button
-            label={replyCount ? l`Reply (${replyCount} so far)` : l`Reply`}
-            size="tiny"
-            variant="ghost"
-            color="secondary"
-            onPress={onReply}>
-            <ButtonIcon icon={ReplyIcon} />
-            {!!replyCount && <ButtonText>{replyCount}</ButtonText>}
-          </Button>
-          <Button
-            label={
-              liked
-                ? l`Unlike (${likeCount} likes)`
-                : l`Like (${likeCount} likes)`
-            }
-            size="tiny"
-            variant="ghost"
-            color="secondary"
-            onPress={onLike}>
-            {liked ? (
-              <HeartFilledIcon size="sm" fill={t.palette.like} />
-            ) : (
-              <ButtonIcon icon={HeartIcon} />
-            )}
-            {likeCount > 0 && <ButtonText>{likeCount}</ButtonText>}
-          </Button>
-        </View>
+        <GroupPostControls
+          group={group}
+          post={post}
+          isMine={isMine}
+          likeCount={likeCount}
+          liked={liked}
+          repostCount={repostCount}
+          reposted={reposted}
+          replyCount={replyCount}
+          onLike={onLike}
+          onRepost={onRepost}
+          onDelete={onDelete}
+          onReply={onReply}
+        />
       </View>
     </View>
+  )
+}
+
+/**
+ * Reply, repost and like spread along the row, with "..." at its end, as on
+ * delve.town and in the rest of the app. A repost here is the group's own:
+ * it stays inside the group.
+ */
+function GroupPostControls({
+  group,
+  post,
+  isMine,
+  likeCount,
+  liked,
+  repostCount,
+  reposted,
+  replyCount,
+  onLike,
+  onRepost,
+  onDelete,
+  onReply,
+}: {
+  group: GroupDetail
+  post: GroupPost
+  isMine: boolean
+  likeCount: number
+  liked: boolean
+  repostCount: number
+  reposted: boolean
+  replyCount: number
+  onLike: () => void
+  onRepost: () => void
+  onDelete: () => void
+  onReply: () => void
+}) {
+  const t = useTheme()
+  const {t: l} = useLingui()
+  const [likeToggled, setLikeToggled] = useState(false)
+
+  return (
+    <View
+      style={[
+        a.flex_row,
+        a.justify_between,
+        a.align_center,
+        a.pt_2xs,
+        a.gap_md,
+      ]}>
+      <View style={[a.flex_row, a.flex_1, {maxWidth: 320}]}>
+        <View style={[a.flex_1, a.align_start, {marginLeft: -6}]}>
+          <PostControlButton
+            label={l`Reply (${plural(replyCount, {
+              one: '# reply',
+              other: '# replies',
+            })})`}
+            onPress={onReply}>
+            <PostControlButtonIcon icon={ReplyIcon} />
+            {replyCount > 0 && (
+              <PostControlButtonText>{replyCount}</PostControlButtonText>
+            )}
+          </PostControlButton>
+        </View>
+        <View style={[a.flex_1, a.align_start]}>
+          <PostControlButton
+            label={
+              reposted
+                ? l`Undo repost (${plural(repostCount, {
+                    one: '# repost',
+                    other: '# reposts',
+                  })})`
+                : l`Repost in this group (${plural(repostCount, {
+                    one: '# repost',
+                    other: '# reposts',
+                  })})`
+            }
+            active={reposted}
+            activeColor={t.palette.positive_500}
+            onPress={onRepost}>
+            <PostControlButtonIcon icon={RepostIcon} />
+            {repostCount > 0 && (
+              <PostControlButtonText>{repostCount}</PostControlButtonText>
+            )}
+          </PostControlButton>
+        </View>
+        <View style={[a.flex_1, a.align_start]}>
+          <PostControlButton
+            label={
+              liked
+                ? l`Unlike (${plural(likeCount, {
+                    one: '# like',
+                    other: '# likes',
+                  })})`
+                : l`Like (${plural(likeCount, {
+                    one: '# like',
+                    other: '# likes',
+                  })})`
+            }
+            active={liked}
+            activeColor={t.palette.pink}
+            onPress={() => {
+              setLikeToggled(true)
+              onLike()
+            }}>
+            <AnimatedLikeIcon isLiked={liked} hasBeenToggled={likeToggled} />
+            {likeCount > 0 && (
+              <PostControlButtonText>{likeCount}</PostControlButtonText>
+            )}
+          </PostControlButton>
+        </View>
+        <View />
+      </View>
+      <View style={[a.flex_row, a.justify_end]}>
+        <GroupPostMenu
+          group={group}
+          post={post}
+          isMine={isMine}
+          onDelete={onDelete}
+        />
+      </View>
+    </View>
+  )
+}
+
+/** The post's "..." menu: its link, and for your own posts, delete. */
+function GroupPostMenu({
+  group,
+  post,
+  isMine,
+  onDelete,
+}: {
+  group: GroupDetail
+  post: GroupPost
+  isMine: boolean
+  onDelete: () => void
+}) {
+  const {t: l} = useLingui()
+  const deletePromptControl = useDialogControl()
+  const rkey = spaceRecordKey(post.uri)
+  const spaceKey = group.feedSpace?.split('/').pop()
+  const link =
+    rkey && spaceKey
+      ? `${delveGroupUrl(group.did)}/${spaceKey}/post/${post.author}/${rkey}`
+      : undefined
+
+  return (
+    <>
+      <Menu.Root>
+        <Menu.Trigger label={l`Open post options menu`}>
+          {({props}) => (
+            <PostControlButton label={props.accessibilityLabel} {...props}>
+              <PostControlButtonIcon icon={DotsIcon} />
+            </PostControlButton>
+          )}
+        </Menu.Trigger>
+        <Menu.Outer showCancel>
+          <Menu.Group>
+            {link && (
+              <Menu.Item
+                label={l`Copy link to post`}
+                onPress={() => {
+                  void ExpoClipboard.setUrlAsync(link).then(() =>
+                    Toast.show(l`Copied to clipboard`, {type: 'success'}),
+                  )
+                }}>
+                <Menu.ItemText>
+                  <Trans>Copy link to post</Trans>
+                </Menu.ItemText>
+                <Menu.ItemIcon icon={ChainLinkIcon} position="right" />
+              </Menu.Item>
+            )}
+            {isMine && (
+              <Menu.Item
+                label={l`Delete post`}
+                onPress={() => deletePromptControl.open()}>
+                <Menu.ItemText>
+                  <Trans>Delete post</Trans>
+                </Menu.ItemText>
+                <Menu.ItemIcon icon={TrashIcon} position="right" />
+              </Menu.Item>
+            )}
+          </Menu.Group>
+        </Menu.Outer>
+      </Menu.Root>
+      <Prompt.Basic
+        control={deletePromptControl}
+        title={l`Delete this post?`}
+        description={l`If you remove this post, you won't be able to recover it.`}
+        onConfirm={onDelete}
+        confirmButtonCta={l`Delete`}
+        confirmButtonColor="negative"
+      />
+    </>
   )
 }
 

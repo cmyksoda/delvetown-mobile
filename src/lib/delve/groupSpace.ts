@@ -27,6 +27,7 @@ export const FEED_SPACE_TYPE = 'town.delve.space.feed'
 /** The record types a group's feed holds. */
 export const GROUP_POST_COLLECTION = 'town.delve.feed.post'
 export const GROUP_LIKE_COLLECTION = 'town.delve.feed.like'
+export const GROUP_REPOST_COLLECTION = 'town.delve.feed.repost'
 
 /*
  * The app reads Delvetown's JSON in Bluesky's names (see `./namespace`), so a
@@ -474,14 +475,18 @@ export async function listGroupPosts(
   return {posts, cursor: page.cursor}
 }
 
-/** At most this many pages of likes are read, for the counts. */
+/** At most this many pages of likes or reposts are read, for the counts. */
 const MAX_LIKE_PAGES = 3
 
-/** The likes in a group's feed, newest first: up to 300, for the counts. */
+/**
+ * The likes (or, with the repost collection, the reposts) in a group's feed,
+ * newest first: up to 300, for the counts. Both point at a post the same way.
+ */
 export async function listGroupLikes(
   pdsClient: Client,
   group: string,
   space: string,
+  collection: string = GROUP_LIKE_COLLECTION,
 ): Promise<GroupLike[]> {
   const out: GroupLike[] = []
   let cursor: string | undefined
@@ -489,7 +494,7 @@ export async function listGroupLikes(
     const res = await listSpaceRecords(pdsClient, {
       group,
       space,
-      collection: GROUP_LIKE_COLLECTION,
+      collection,
       limit: 100,
       cursor,
     })
@@ -632,23 +637,31 @@ export async function createGroupPost(
   return ref
 }
 
-/** Likes a post in a group's feed, as `me`. */
+/**
+ * Likes a post in a group's feed, as `me`; with the repost collection, reposts
+ * it in the group instead (delve.town's group repost: the same record shape).
+ */
 export async function likeGroupPost(
   pdsClient: Client,
-  {me, space, subject}: {me: string; space: string; subject: StrongRef},
+  {
+    me,
+    space,
+    subject,
+    collection = GROUP_LIKE_COLLECTION,
+  }: {me: string; space: string; subject: StrongRef; collection?: string},
 ): Promise<StrongRef> {
   const out = await pdsClient.call(spaceCreateRecord, {
     space,
     repo: me,
-    collection: GROUP_LIKE_COLLECTION,
+    collection,
     record: {
-      $type: GROUP_LIKE_COLLECTION,
+      $type: collection,
       subject,
       createdAt: new Date().toISOString(),
     },
   } as never)
   const ref = strongRef(out)
-  if (!ref) throw new TownServiceError(200, 'InvalidResponse', 'No like made')
+  if (!ref) throw new TownServiceError(200, 'InvalidResponse', 'No record made')
   return ref
 }
 

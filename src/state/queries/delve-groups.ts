@@ -15,6 +15,8 @@ import {
   getGroupNotificationLevels,
   getTownGroup,
   GROUP_LIKE_COLLECTION,
+  GROUP_POST_COLLECTION,
+  GROUP_REPOST_COLLECTION,
   type GroupLike,
   type GroupNotificationLevel,
   type GroupPost,
@@ -48,6 +50,12 @@ const postsQueryKey = (group: string, space: string) => [
 const likesQueryKey = (group: string, space: string) => [
   ROOT,
   'likes',
+  group,
+  space,
+]
+const repostsQueryKey = (group: string, space: string) => [
+  ROOT,
+  'reposts',
   group,
   space,
 ]
@@ -111,6 +119,20 @@ export function useGroupLikesQuery(group: string, space: string | undefined) {
     queryFn: async (): Promise<GroupLike[]> => {
       if (!client || !space) throw new Error('Not signed in')
       return listGroupLikes(client, group, space)
+    },
+  })
+}
+
+/** The reposts in a group's feed, for the counts and your own. */
+export function useGroupRepostsQuery(group: string, space: string | undefined) {
+  const client = useMaybePdsClient()
+  return useQuery({
+    enabled: !!client && !!group && !!space,
+    staleTime: STALE.SECONDS.THIRTY,
+    queryKey: repostsQueryKey(group, space ?? ''),
+    queryFn: async (): Promise<GroupLike[]> => {
+      if (!client || !space) throw new Error('Not signed in')
+      return listGroupLikes(client, group, space, GROUP_REPOST_COLLECTION)
     },
   })
 }
@@ -234,27 +256,48 @@ export function useToggleGroupLikeMutation(
   group: string,
   space: string | undefined,
 ) {
+  return useToggleGroupMark(
+    GROUP_LIKE_COLLECTION,
+    likesQueryKey(group, space ?? ''),
+    space,
+  )
+}
+
+/** Reposts a post in its group, as delve.town does, or takes it back. */
+export function useToggleGroupRepostMutation(
+  group: string,
+  space: string | undefined,
+) {
+  return useToggleGroupMark(
+    GROUP_REPOST_COLLECTION,
+    repostsQueryKey(group, space ?? ''),
+    space,
+  )
+}
+
+/**
+ * A like or a repost: made, or your own taken back, with the cached list
+ * changed to match so the count moves at once.
+ */
+function useToggleGroupMark(
+  collection: string,
+  key: QueryKey,
+  space: string | undefined,
+) {
   const client = useMaybePdsClient()
   const {currentAccount} = useSession()
   const queryClient = useQueryClient()
-  const key = likesQueryKey(group, space ?? '')
   return useMutation({
-    mutationFn: async ({
-      post,
-      myLike,
-    }: {
-      post: StrongRef
-      myLike?: GroupLike
-    }) => {
+    mutationFn: async ({post, mine}: {post: StrongRef; mine?: GroupLike}) => {
       if (!client || !currentAccount || !space) {
         throw new Error('Not signed in')
       }
-      if (myLike) {
+      if (mine) {
         await deleteGroupRecord(client, {
           me: currentAccount.did,
           space,
-          collection: GROUP_LIKE_COLLECTION,
-          uri: myLike.uri,
+          collection,
+          uri: mine.uri,
         })
         return undefined
       }
@@ -262,12 +305,13 @@ export function useToggleGroupLikeMutation(
         me: currentAccount.did,
         space,
         subject: post,
+        collection,
       })
     },
-    onSuccess: (made, {post, myLike}) => {
+    onSuccess: (made, {post, mine}) => {
       if (!currentAccount) return
       queryClient.setQueryData<GroupLike[]>(key, old => {
-        const rest = (old ?? []).filter(l => l.uri !== myLike?.uri)
+        const rest = (old ?? []).filter(l => l.uri !== mine?.uri)
         return made
           ? [
               {uri: made.uri, author: currentAccount.did, subject: post.uri},
@@ -275,6 +319,46 @@ export function useToggleGroupLikeMutation(
             ]
           : rest
       })
+    },
+  })
+}
+
+/** Deletes one of your own posts from a group's feed. */
+export function useDeleteGroupPostMutation(
+  group: string,
+  space: string | undefined,
+) {
+  const client = useMaybePdsClient()
+  const {currentAccount} = useSession()
+  const queryClient = useQueryClient()
+  const key = postsQueryKey(group, space ?? '')
+  return useMutation({
+    mutationFn: async ({uri}: {uri: string}) => {
+      if (!client || !currentAccount || !space) {
+        throw new Error('Not signed in')
+      }
+      await deleteGroupRecord(client, {
+        me: currentAccount.did,
+        space,
+        collection: GROUP_POST_COLLECTION,
+        uri,
+      })
+    },
+    onSuccess: (_, {uri}) => {
+      queryClient.setQueryData<InfiniteData<PostsPage>>(
+        key,
+        old =>
+          old && {
+            ...old,
+            pages: old.pages.map(page => ({
+              ...page,
+              posts: page.posts.filter(p => p.uri !== uri),
+            })),
+          },
+      )
+    },
+    onSettled: () => {
+      void queryClient.invalidateQueries({queryKey: key})
     },
   })
 }
