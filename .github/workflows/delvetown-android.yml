@@ -114,7 +114,8 @@ jobs:
           "$tools/zipalign" -c -P 16 4 "$apk" > /dev/null 2>&1 \
             || echo "::warning::The native libraries aren't aligned for phones with 16 KB memory pages."
           # Only the certificate's fingerprint: its name fields could hold personal details.
-          "$tools/apksigner" verify --print-certs "$apk" | sed -n 's/^Signer #1 certificate SHA-256 digest: /Signing certificate SHA-256: /p'
+          digest=$("$tools/apksigner" verify --print-certs "$apk" | sed -n 's/.*certificate SHA-256 digest: //p' | head -n 1)
+          echo "Signing certificate SHA-256: ${digest:-not shown by apksigner}"
       - name: 🔎 Check the APK
         run: |
           aapt2=$(ls "$ANDROID_HOME"/build-tools/*/aapt2 | sort -V | tail -n 1)
