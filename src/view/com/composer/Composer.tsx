@@ -1476,7 +1476,15 @@ export const ComposePost = ({
     <BottomSheetPortalProvider>
       <KeyboardAvoidingView
         testID="composePostView"
-        behavior={IS_IOS ? 'padding' : 'height'}
+        /*
+         * Delvetown: padding on Android too, not Bluesky's height. With
+         * height, the view only sets a height while the keyboard is open and
+         * sets nothing once it's closed, so the last height stays. If the
+         * close skips its in-between frames (it did more often after longer
+         * typing), that last height is the shrunk one and the gap stays.
+         * Padding is set every frame, so it always ends at 0.
+         */
+        behavior="padding"
         keyboardVerticalOffset={keyboardVerticalOffset}
         automaticOffset={IS_IPAD}
         style={a.flex_1}>
