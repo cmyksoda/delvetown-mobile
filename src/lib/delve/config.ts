@@ -103,6 +103,12 @@ export const DELVE_UNSUPPORTED = {
    * delve.town has Town invite codes instead, and no such buttons.
    */
   inviteFriends: true,
+  /**
+   * Bluesky's post editing (`app.bsky.feed.getPostVersions` and edited
+   * records). Delvetown's AppView doesn't offer it, so Edit stays hidden even
+   * if a feature flag turns it on.
+   */
+  postEditing: true,
 } as const
 
 /**

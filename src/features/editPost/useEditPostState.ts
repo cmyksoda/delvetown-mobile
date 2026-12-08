@@ -1,5 +1,6 @@
 import {useEffect, useState} from 'react'
 
+import {DELVE_UNSUPPORTED} from '#/lib/delve/config'
 import {useProfileQuery} from '#/state/queries/profile'
 import {useSession} from '#/state/session'
 import {useAnalytics} from '#/analytics'
@@ -21,7 +22,8 @@ export function useEditPostState(
   const isAuthor = post.author.did === currentAccount?.did
   const isDevEnv = isLocalDevEnv(currentAccount?.service)
   const isEnabled =
-    ax.features.enabled(ax.features.PostEditingEnable) || isDevEnv
+    !DELVE_UNSUPPORTED.postEditing &&
+    (ax.features.enabled(ax.features.PostEditingEnable) || isDevEnv)
   const isEditUnconfirmed = useIsEditUnconfirmed(post.uri)
   const isEditable =
     isAuthor && isEnabled && !post.editedAt && !isEditUnconfirmed
