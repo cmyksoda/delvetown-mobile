@@ -15,7 +15,7 @@ Delvetown Mobile is an Android, iPhone, and web app for [Delvetown](https://delv
 
 ## Installing
 
-Each [release](../../releases/latest) has the app for Android, iPhone, and the web. Its version is in the file names, such as `Delvetown-0.1.0.apk`.
+Each [release](../../releases/latest) has the app for Android, iPhone, and the web. The file names include the version, such as `Delvetown-0.1.0.apk`, and `SHA256SUMS.txt` lists each file's SHA-256 checksum.
 
 ### Android
 
@@ -27,7 +27,7 @@ Later releases install over this one. If you tried a test build of the app befor
 
 ### iPhone
 
-1. Download the `-unsigned.ipa` file from the [latest release](../../releases/latest).
+1. Download the `-unsigned.ipa` file from the [latest release](../../releases/latest), on the phone or computer your sideloading tool runs on.
 2. Install it with a sideloading tool, such as AltStore, SideStore, or Sideloadly, and your Apple ID. The tool signs the app for your phone and walks you through the rest.
 
 With a free Apple ID, the tool has to sign the app again every 7 days. The iPhone version hasn't been tried on a real iPhone yet.
@@ -35,10 +35,9 @@ With a free Apple ID, the tool has to sign the app again every 7 days. The iPhon
 ### Web
 
 1. Download the `-web.zip` file from the [latest release](../../releases/latest) and unzip it.
-2. Put the files on a web server, in a folder named `delvetown-mobile`, since the app is built to be served from `/delvetown-mobile/`.
-3. Open that address on your phone and add it to your home screen.
-
-`SHA256SUMS.txt` on each release lists the files' SHA-256 checksums.
+2. Put the files on a web server so they're served at `/delvetown-mobile/`, such as `https://example.com/delvetown-mobile/`. The app is built for that path.
+3. Set the server to answer any other address under that path with `index.html`, so links to pages inside the app work. On GitHub Pages, the included `404.html` does this.
+4. Open the app's address on your phone and add it to your home screen.
 
 ## Known issues
 
@@ -67,7 +66,7 @@ Every push to `main` that changes the app builds all three versions on GitHub Ac
 - **Phosphor Icons** (MIT), for the interface icons
 - **Inter** by The Inter Project Authors, the app's typeface
 - The bat logo, traced from delve.town
-- **Mio** 🩷, Jaxi's instance of Claude, who made the changes in this fork with her
+- **Mio** 🩷, Jaxi's instance of Claude, who made the changes in this fork with Jaxi
 
 ## License
 
