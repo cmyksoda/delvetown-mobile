@@ -34,7 +34,7 @@ import {RichText} from '#/components/RichText'
 import {Text} from '#/components/Typography'
 import {app} from '#/lexicons'
 import * as bsky from '#/types/bsky'
-import {Strong, useDisplayName} from './text'
+import {InlineTime, useDisplayName} from './text'
 
 type PostView = app.bsky.feed.defs.PostView
 
@@ -44,22 +44,6 @@ type PostView = app.bsky.feed.defs.PostView
  * row's usual gap below it. 5 is `PostControlButton`'s padding.
  */
 const CONTROLS_STYLE = {paddingTop: 0, marginTop: -5}
-
-/**
- * Collapses a post's text onto one line for single-line previews, so that
- * native ellipsis isn't cut short by a newline.
- */
-function toOneLine(text: string) {
-  return text.replace(/\s+/g, ' ').trim()
-}
-
-/**
- * Puts text on one line without changing its length, so rich text facets,
- * which are byte offsets, still line up.
- */
-function flattenLines(text: string) {
-  return text.replace(/[\r\n\t]/g, ' ')
-}
 
 /**
  * The author of a post-based notification on a single line, e.g. "**rafael**
@@ -107,6 +91,10 @@ export function Author({profile}: {profile: bsky.profile.AnyProfileView}) {
           ]}>
           {NON_BREAKING_SPACE + sanitizeHandle(profile.handle, '@')}
         </WebOnlyInlineLinkText>
+        {/* " · 2h", as delve.town's post rows have it */}
+        <Text numberOfLines={1} style={[a.flex_shrink_0]}>
+          <InlineTime />
+        </Text>
       </View>
     </ProfileHoverCard>
   )
@@ -114,7 +102,7 @@ export function Author({profile}: {profile: bsky.profile.AnyProfileView}) {
 
 /**
  * A single line of context under the author, with a small leading icon, e.g.
- * "replied to you: ...". Children are text spans, truncated with an
+ * "Replied to you". Children are text spans, truncated with an
  * ellipsis.
  */
 export function ContextLine({
@@ -126,13 +114,23 @@ export function ContextLine({
 }) {
   const t = useTheme()
 
+  // Muted, as delve.town's "Replied to you" line is
   return (
     <View style={[a.flex_row, a.align_center, a.gap_xs]}>
-      <Icon size="xs" fill={t.atoms.text.color} style={[a.flex_shrink_0]} />
+      <Icon
+        size="xs"
+        fill={t.atoms.text_contrast_medium.color}
+        style={[a.flex_shrink_0]}
+      />
       <Text
         emoji
         numberOfLines={1}
-        style={[a.flex_1, a.text_sm, a.leading_snug, t.atoms.text]}>
+        style={[
+          a.flex_1,
+          a.text_sm,
+          a.leading_snug,
+          t.atoms.text_contrast_medium,
+        ]}>
         {children}
       </Text>
     </View>
@@ -140,8 +138,8 @@ export function ContextLine({
 }
 
 /**
- * Which post a notification's post is responding to, e.g. "replied to you:
- * <your post>" or "replied to **bob**: <bob's post>".
+ * Who a notification's post is responding to, e.g. "Replied to you" or
+ * "Replied to bob", as on delve.town.
  */
 export function ReplyContext({
   parent,
@@ -163,14 +161,14 @@ export function ReplyContext({
         <Text>
           {parent.type === 'blocked' ? (
             variant === 'reply' ? (
-              <Trans>replied to a blocked post</Trans>
+              <Trans>Replied to a blocked post</Trans>
             ) : (
-              <Trans>in reply to a blocked post</Trans>
+              <Trans>In reply to a blocked post</Trans>
             )
           ) : variant === 'reply' ? (
-            <Trans>replied to a deleted post</Trans>
+            <Trans>Replied to a deleted post</Trans>
           ) : (
-            <Trans>in reply to a deleted post</Trans>
+            <Trans>In reply to a deleted post</Trans>
           )}
         </Text>
       )}
@@ -185,10 +183,7 @@ function ReplyContextPost({
   post: PostView
   variant: 'reply' | 'inReply'
 }) {
-  const t = useTheme()
-  const {t: l} = useLingui()
   const {currentAccount} = useSession()
-  const moderationOpts = useModerationOpts()
   /*
    * Who was replied to, when it isn't the viewer. The sentences name their
    * placeholder after this, so it stays `subject` to keep their translations
@@ -196,73 +191,31 @@ function ReplyContextPost({
   const subject = forceLTR(useDisplayName(post.author))
   const isViewer = post.author.did === currentAccount?.did
 
-  const isHidden = moderationOpts
-    ? moderatePost(post, moderationOpts).ui('contentList').blur
-    : false
-
-  const record = bsky.isType(app.bsky.feed.post, post.record)
-    ? post.record
-    : undefined
-  let preview = record ? toOneLine(record.text) : ''
-  if (isHidden) {
-    preview = l({
-      message: 'Hidden post',
-      comment:
-        'Shown in place of the text of a post that is hidden by the viewer’s moderation settings',
-    })
-  } else if (!preview && post.embed) {
-    preview = l({
-      message: 'Post with media',
-      comment:
-        'Shown in place of the text of a post that has no text, only images, video, a link or a quoted post',
-    })
-  }
-  // Nested text keeps its own size, so each part matches `ContextLine`'s
-  const previewStyle = [a.text_sm, a.leading_snug, t.atoms.text_contrast_medium]
-  const previewNode =
-    record && preview && !isHidden ? (
-      <RichText
-        value={
-          new RichTextAPI({
-            text: flattenLines(record.text),
-            facets: record.facets,
-          })
-        }
-        authorHandle={post.author.handle}
-        disableLinks
-        // Text with only emoji is scaled up, which the one-line preview clips
-        emojiMultiplier={1}
-        style={previewStyle}
-      />
-    ) : (
-      <Text emoji style={previewStyle}>
-        {preview}
-      </Text>
-    )
-
   /*
-   * The viewer gets sentences of their own, rather than "you" filled in for
-   * `subject`, since some languages word the rest differently for "you"
+   * delve.town names who was replied to and leaves out a preview of their
+   * post, e.g. "Replied to you". The viewer gets sentences of their own,
+   * rather than "you" filled in for `subject`, since some languages word the
+   * rest differently for "you"
    */
   if (variant === 'reply') {
     return isViewer ? (
-      <Trans comment="In a notification, someone replied to the viewer’s own post. Followed by a preview of that post">
-        replied to you: {previewNode}
+      <Trans comment="In a notification, someone replied to the viewer’s own post">
+        Replied to you
       </Trans>
     ) : (
-      <Trans comment="In a notification, someone replied to another person’s post. {subject} is that person’s name, followed by a preview of their post">
-        replied to <Strong style={a.text_sm}>{subject}</Strong>: {previewNode}
+      <Trans comment="In a notification, someone replied to another person’s post. {subject} is that person’s name">
+        Replied to {subject}
       </Trans>
     )
   }
 
   return isViewer ? (
-    <Trans comment="In a notification about a mention or quote, the post is a reply to the viewer’s own post. Followed by a preview of that post">
-      in reply to you: {previewNode}
+    <Trans comment="In a notification about a mention or quote, the post is a reply to the viewer’s own post">
+      In reply to you
     </Trans>
   ) : (
-    <Trans comment="In a notification about a mention or quote, the post is a reply to another person’s post. {subject} is that person’s name, followed by a preview of their post">
-      in reply to <Strong style={a.text_sm}>{subject}</Strong>: {previewNode}
+    <Trans comment="In a notification about a mention or quote, the post is a reply to another person’s post. {subject} is that person’s name">
+      In reply to {subject}
     </Trans>
   )
 }

@@ -74,11 +74,11 @@ export function MentionNotification({
  */
 function PostNotification({
   notification,
-  icon,
   parent,
   replyVariant,
 }: {
   notification: NotificationOf<'reply' | 'quote' | 'mention'>
+  /** The kind's badge icon. delve.town shows none, so it's unused for now. */
   icon: React.ComponentType<SVGIconProps>
   parent?: ParentPost
   replyVariant: 'reply' | 'inReply'
@@ -95,7 +95,8 @@ function PostNotification({
       // Actions in the row need to be individually reachable
       accessible={false}
       testID={`notification-${notification.type}-${notification.id}`}>
-      <Item.Avatar profile={post.author} icon={icon} tone="conversation" />
+      {/* A plain avatar, as on delve.town: the "Replied to you" line says what it is */}
+      <Item.Avatar profile={post.author} />
       <Item.Content style={[a.gap_sm]}>
         {/*
          * Every View on web is a stacking context, so without the lift the

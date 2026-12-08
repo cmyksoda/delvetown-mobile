@@ -62,14 +62,15 @@ describe('buildRows', () => {
     )
   }
 
-  it('splits notifications into today and earlier', () => {
+  // Delvetown: delve.town's list has no "Today" and "Earlier" headers
+  it('never splits notifications into today and earlier', () => {
     expect(
       layout([
         notification('a', today),
         notification('b', today),
         notification('c', lastYear),
       ]),
-    ).toEqual(['today', 'a', 'b', 'earlier', 'c'])
+    ).toEqual(['a', 'b', 'c'])
   })
 
   it('leaves the headers out when nothing happened today', () => {
@@ -84,7 +85,7 @@ describe('buildRows', () => {
     )
   }
 
-  it('divides notifications from the one above, but not from a header', () => {
+  it('divides every notification but the first, today or not', () => {
     expect(
       dividers([
         notification('a', today),
@@ -92,7 +93,7 @@ describe('buildRows', () => {
         notification('c', lastYear),
         notification('d', lastYear),
       ]),
-    ).toEqual(['section', false, true, 'section', false, true])
+    ).toEqual([false, true, true, true])
   })
 
   it('divides every notification but the first without headers', () => {

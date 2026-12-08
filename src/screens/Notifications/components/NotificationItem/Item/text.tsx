@@ -1,3 +1,4 @@
+import {createContext, useContext} from 'react'
 import {type StyleProp, type TextStyle} from 'react-native'
 import {moderateProfile} from '@bsky/sdk/moderation'
 import {useLingui} from '@lingui/react/macro'
@@ -18,9 +19,49 @@ import {Text} from '#/components/Typography'
 import type * as bsky from '#/types/bsky'
 
 /**
+ * When the row's notification happened. `NotificationItem` provides it, so
+ * that a row's headline can end with the time, as delve.town's rows do:
+ * "**alice** liked your post · 1h".
+ */
+export const NotificationTimeContext = createContext<string | undefined>(
+  undefined,
+)
+
+/**
+ * The time a notification happened, short and muted, e.g. " · 1h", to end a
+ * headline with, as on delve.town. Nested inside a `Text`. Shows the full
+ * date on hover on web.
+ */
+export function InlineTime({style}: {style?: StyleProp<TextStyle>}) {
+  const t = useTheme()
+  const {i18n} = useLingui()
+  const date = useContext(NotificationTimeContext)
+  if (!date) return null
+
+  return (
+    <TimeElapsed timestamp={date}>
+      {({timeElapsed}) => (
+        <Text
+          title={niceDate(i18n, date)}
+          style={[
+            a.text_md,
+            a.leading_snug,
+            a.font_normal,
+            t.atoms.text_contrast_medium,
+            style,
+          ]}>
+          {` · ${timeElapsed}`}
+        </Text>
+      )}
+    </TimeElapsed>
+  )
+}
+
+/**
  * The headline sentence of a row, e.g. "**alice** and **3 others** liked
  * your post". Compose it from `Item.Name` and `Item.Strong` inside a
- * `<Trans>`, so that translators get the whole sentence.
+ * `<Trans>`, so that translators get the whole sentence. On Delvetown it
+ * ends with the row's time, e.g. " · 1h", as delve.town's rows do.
  */
 export function PrimaryText({
   style,
@@ -33,6 +74,7 @@ export function PrimaryText({
   return (
     <Text emoji style={[a.text_md, a.leading_snug, t.atoms.text, style]}>
       {children}
+      <InlineTime />
     </Text>
   )
 }
@@ -128,11 +170,14 @@ export function Name({profile}: {profile: bsky.profile.AnyProfileView}) {
 
 /**
  * Relative time a notification happened, e.g. "7m ago". Shows the full date
- * on hover on web.
+ * on hover on web. Inside a `NotificationItem`, Delvetown shows the time at
+ * the end of the headline instead (`InlineTime`), so this renders nothing.
  */
 export function Timestamp({date}: {date: string}) {
   const t = useTheme()
   const {i18n} = useLingui()
+  const inlineDate = useContext(NotificationTimeContext)
+  if (inlineDate) return null
   /*
    * The dark themes use `contrast_500` (`#667B99` in dark, per design), as
    * the lower steps are too faint against them, especially on the unread tint.

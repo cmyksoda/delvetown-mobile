@@ -3,6 +3,7 @@ import {View} from 'react-native'
 import {type NotificationView} from '#/state/queries/notifications/grouped/types'
 import {SHOW_ROW_BORDERS} from '#/screens/Notifications/rowBorders'
 import {atoms as a, useTheme} from '#/alf'
+import * as Item from './Item'
 import {
   GeneratorLikeNotification,
   LikeNotification,
@@ -59,7 +60,9 @@ export function NotificationItem({
         hasDivider &&
           SHOW_ROW_BORDERS && [a.border_t, t.atoms.border_contrast_low],
       ]}>
-      <NotificationRow notification={notification} />
+      <Item.NotificationTimeContext.Provider value={notification.indexedAt}>
+        <NotificationRow notification={notification} />
+      </Item.NotificationTimeContext.Provider>
     </View>
   )
 }

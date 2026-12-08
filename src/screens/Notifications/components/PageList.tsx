@@ -49,6 +49,9 @@ import {useAnalytics} from '#/analytics'
 import {IS_NATIVE} from '#/env'
 import type * as bsky from '#/types/bsky'
 
+/** Whether the list is split into "Today" and "Earlier" (not on Delvetown). */
+const SHOW_SECTION_HEADERS = false
+
 type Row =
   | {type: 'section'; key: string; section: 'today' | 'earlier'}
   | {
@@ -431,7 +434,12 @@ export function buildRows(
   }
 
   const rows: Row[] = []
-  const hasToday = isToday(new Date(notifications[0].indexedAt))
+  /*
+   * Delvetown: delve.town's list has no "Today" and "Earlier" headers, so
+   * neither does the app. Each row carries its own time instead.
+   */
+  const hasToday =
+    SHOW_SECTION_HEADERS && isToday(new Date(notifications[0].indexedAt))
   let addedEarlier = false
 
   if (hasToday) {

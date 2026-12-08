@@ -101,29 +101,9 @@ export function LoadingSkeleton({feed}: {feed: GroupedNotificationsFeed}) {
 
   return (
     <>
-      <TodayHeaderSkeleton />
+      {/* Delvetown's list has no "Today" header, see `buildRows` */}
       {rows}
     </>
-  )
-}
-
-/**
- * Stands in for the "Today" section header, as most feeds open with one. It
- * matches the real header's padding and text size, so the rows below don't
- * move when it arrives.
- */
-function TodayHeaderSkeleton() {
-  const t = useTheme()
-
-  return (
-    <View
-      style={[
-        a.px_lg,
-        a.py_sm,
-        SHOW_ROW_BORDERS && [a.border_b, t.atoms.border_contrast_low],
-      ]}>
-      <Skele.Text style={[a.text_md, a.font_bold, {width: 48}]} />
-    </View>
   )
 }
 
