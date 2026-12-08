@@ -1,7 +1,7 @@
 name: Release
 
 # Builds Delvetown Mobile for a version tag (v0.1.0 and so on) and makes a
-# draft GitHub release with the Android APK, the iPhone .ipa and the web app.
+# draft GitHub release with the Android APK and the iPhone .ipa.
 # The tag has to match the version in src/lib/delve/version.json. The notes
 # come from .github/releases/<tag>.md when there is one. Check the draft, then
 # publish it.
@@ -52,20 +52,9 @@ jobs:
     with:
       device_only: true
 
-  web:
-    name: Web
-    needs: check
-    uses: ./.github/workflows/delvetown-web.yml
-    # Only its Publish to GitHub Pages job uses these, and that job doesn't
-    # run here, but a called workflow can't ask for more than it's given.
-    permissions:
-      contents: read
-      pages: write
-      id-token: write
-
   release:
     name: Make the draft release
-    needs: [check, android, ios, web]
+    needs: [check, android, ios]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -87,7 +76,6 @@ jobs:
           mkdir release
           cp artifacts/delvetown-android/*.apk "release/Delvetown-$VERSION.apk"
           cp artifacts/delvetown-ios-sideload/*.ipa "release/Delvetown-$VERSION-unsigned.ipa"
-          (cd artifacts/delvetown-web && zip -qr "$GITHUB_WORKSPACE/release/Delvetown-$VERSION-web.zip" .)
           (cd release && sha256sum -- * > SHA256SUMS.txt)
           ls -la release
           cat release/SHA256SUMS.txt

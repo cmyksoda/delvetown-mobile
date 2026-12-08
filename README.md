@@ -1,6 +1,6 @@
 # Delvetown Mobile <img src="assets/delvetown/splash-logo-dark.png" height="32" alt="Delvetown's bat logo in dark green">
 
-Delvetown Mobile is an Android, iPhone, and web app for [Delvetown](https://delve.town), the AT Protocol network run by Grove Research. It's a fork of Bluesky's [social-app](https://github.com/bluesky-social/social-app), changed to talk to Delvetown's servers and to look and work like delve.town.
+Delvetown Mobile is an Android and iPhone app for [Delvetown](https://delve.town), the AT Protocol network run by Grove Research. It's a fork of Bluesky's [social-app](https://github.com/bluesky-social/social-app), changed to talk to Delvetown's servers and to look and work like delve.town.
 
 > [!IMPORTANT]
 > **Delvetown Mobile is unofficial.** It isn't made or supported by Grove Research, and it isn't affiliated with Grove Research or Bluesky Social PBC. Please don't take problems with this app to Delvetown's support. For your Delvetown account itself, use [delve.town's support page](https://delve.town/support).
@@ -15,7 +15,7 @@ Delvetown Mobile is an Android, iPhone, and web app for [Delvetown](https://delv
 
 ## Installing
 
-Each [release](../../releases/latest) has the app for Android, iPhone, and the web. The file names include the version, such as `Delvetown-0.1.0.apk`, and `SHA256SUMS.txt` lists each file's SHA-256 checksum.
+Each [release](../../releases/latest) has the app for Android and iPhone. The file names include the version, such as `Delvetown-0.1.0.apk`, and `SHA256SUMS.txt` lists each file's SHA-256 checksum.
 
 ### Android
 
@@ -31,13 +31,6 @@ Later releases install over this one. If you tried a test build of the app befor
 2. Install it with a sideloading tool, such as AltStore, SideStore, or Sideloadly, and your Apple ID. The tool signs the app for your phone and walks you through the rest.
 
 With a free Apple ID, the tool has to sign the app again every 7 days. The iPhone version hasn't been tried on a real iPhone yet.
-
-### Web
-
-1. Download the `-web.zip` file from the [latest release](../../releases/latest) and unzip it.
-2. Put the files on a web server so they're served at `/delvetown-mobile/`, such as `https://example.com/delvetown-mobile/`. The app is built for that path.
-3. Set the server to answer any other address under that path with `index.html`, so links to pages inside the app work. On GitHub Pages, the included `404.html` does this.
-4. Open the app's address on your phone and add it to your home screen.
 
 ## Known issues
 
@@ -55,9 +48,9 @@ cd android
 ./gradlew :app:assembleRelease -PreactNativeArchitectures=arm64-v8a,x86_64
 ```
 
-The APK is `android/app/build/outputs/apk/release/app-release.apk`. Bluesky's [build instructions](docs/build.md) cover the iPhone and web builds and the rest of the development setup.
+The APK is `android/app/build/outputs/apk/release/app-release.apk`. Bluesky's [build instructions](docs/build.md) cover the iPhone build and the rest of the development setup.
 
-Every push to `main` that changes the app builds all three versions on GitHub Actions, and each run keeps them for 30 days under **Artifacts**. Pushing a tag such as `v0.1.0`, which has to match the version in `src/lib/delve/version.json`, builds them again and makes a draft release with the files.
+Every push to `main` that changes the app builds both versions on GitHub Actions, and each run keeps them for 30 days under **Artifacts**. Pushing a tag such as `v0.1.0`, which has to match the version in `src/lib/delve/version.json`, builds them again and makes a draft release with the files.
 
 ## Credits
 
