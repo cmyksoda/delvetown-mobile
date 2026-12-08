@@ -92,7 +92,15 @@ jobs:
           else
             set -- --notes "Notes to come."
           fi
-          if gh release view "$TAG" --repo "$REPO" > /dev/null 2>&1; then
+          # A draft left by an earlier run of this tag is replaced whole, so
+          # no file or note from that run stays behind. A published release
+          # keeps its page and only gets the new files.
+          draft=$(gh release view "$TAG" --repo "$REPO" --json isDraft --jq .isDraft 2> /dev/null || true)
+          if [ "$draft" = "true" ]; then
+            gh release delete "$TAG" --repo "$REPO" --yes
+            draft=""
+          fi
+          if [ "$draft" = "false" ]; then
             gh release upload "$TAG" release/* --repo "$REPO" --clobber
           else
             gh release create "$TAG" release/* --repo "$REPO" --draft --verify-tag \

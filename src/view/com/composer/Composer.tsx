@@ -99,7 +99,6 @@ import {
 } from '#/state/session'
 import {useComposerControls} from '#/state/shell/composer'
 import {type ComposerOpts, type OnPostSuccessData} from '#/state/shell/composer'
-import {CharProgress} from '#/view/com/composer/char-progress/CharProgress'
 import {ComposerReplyTo} from '#/view/com/composer/ComposerReplyTo'
 import {DraftsButton} from '#/view/com/composer/drafts/DraftsButton'
 import {
@@ -2372,12 +2371,11 @@ function ComposerFooter({
           onSelectLanguage={onSelectLanguage}
           nudgeAt={languageNudgeAt}
         />
-        {/* Only the circle, as on delve.town; it turns red past the limit. */}
-        <CharProgress
-          count={post.shortenedGraphemeLength}
-          hideCount
-          style={[a.ml_xs]}
-        />
+        {/**
+         * Delvetown: no characters-left circle. Posts hold 100,000 graphemes
+         * here, so the circle never had anything to say, and the language
+         * select sits at the right edge in its place.
+         */}
       </View>
     </View>
   )

@@ -2,6 +2,7 @@ import {useCallback, useEffect, useMemo, useRef, useState} from 'react'
 import {useLingui} from '@lingui/react/macro'
 import {useNavigation} from '@react-navigation/native'
 
+import {DELVE_UNSUPPORTED} from '#/lib/delve/config'
 import {useInitialNumToRender} from '#/lib/hooks/useInitialNumToRender'
 import {getTabNavigationAction} from '#/lib/routes/navigation'
 import {type NavigationProp} from '#/lib/routes/types'
@@ -222,7 +223,10 @@ export function ProfileFollows({name}: {name: string}) {
       onEndReached={() => void onEndReached()}
       onEndReachedThreshold={4}
       onItemSeen={onItemSeen}
-      ListHeaderComponent={<FindContactsBannerNUX />}
+      ListHeaderComponent={
+        // Delvetown: no contact import, so the banner and its checks stay out.
+        DELVE_UNSUPPORTED.findContacts ? undefined : <FindContactsBannerNUX />
+      }
       ListFooterComponent={
         <ListFooter
           isFetchingNextPage={isFetchingNextPage}

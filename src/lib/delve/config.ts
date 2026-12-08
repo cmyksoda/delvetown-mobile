@@ -109,6 +109,12 @@ export const DELVE_UNSUPPORTED = {
    * if a feature flag turns it on.
    */
   postEditing: true,
+  /**
+   * Bluesky's contact import (the "Import contacts to find your friends"
+   * banner, its announcement, and Find friends in Settings). Delvetown has no
+   * contact matching service.
+   */
+  findContacts: true,
 } as const
 
 /**
