@@ -11,6 +11,7 @@ import {DrawerContent} from './Drawer'
 const mockDispatch = jest.fn()
 const mockSetDrawerOpen = jest.fn()
 const mockMetric = jest.fn()
+const mockNavigate = jest.fn()
 let mockHasSession = true
 let mockAtmosphereEnabled = true
 let mockNavigationState: State
@@ -23,6 +24,9 @@ jest.mock('@react-navigation/native', () => ({
   }),
   useNavigationState: (selector: (state: State) => unknown) =>
     selector(mockNavigationState),
+}))
+jest.mock('#/Navigation', () => ({
+  navigate: (destination: unknown) => mockNavigate(destination),
 }))
 jest.mock('#/state/session', () => ({
   useSession: () => ({
@@ -194,5 +198,20 @@ describe('Atmosphere drawer navigation', () => {
     const screen = renderDrawer()
 
     expect(screen.queryByRole('tab', {name: 'Atmosphere, Beta'})).toBeNull()
+  })
+})
+
+describe('Groups and Help', () => {
+  it('opens Groups with the app navigator, not the drawer state', () => {
+    const screen = renderDrawer()
+
+    fireEvent.press(screen.getByRole('tab', {name: 'Groups'}))
+
+    expect(mockNavigate).toHaveBeenCalledWith({
+      name: 'Groups',
+      params: undefined,
+    })
+    expect(mockDispatch).not.toHaveBeenCalled()
+    expect(mockSetDrawerOpen).toHaveBeenCalledWith(false)
   })
 })

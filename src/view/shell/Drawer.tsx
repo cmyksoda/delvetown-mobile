@@ -83,6 +83,7 @@ import {useAnalytics} from '#/analytics'
 import {IS_NATIVE, IS_WEB} from '#/env'
 import {InviteFriendsDialog} from '#/features/inviteFriends'
 import {useActorStatus} from '#/features/liveNow'
+import {navigate} from '#/Navigation'
 
 const iconWidth = 26
 type SecondarySidebarTab =
@@ -361,23 +362,16 @@ let DrawerContent = ({}: React.PropsWithoutRef<{}>): React.ReactNode => {
   /*
    * Opens one of the app's own screens on top of the tab that's open (on the
    * web, whose navigator is flat, just the screen), then closes the drawer.
+   * The app's own navigate() reads the navigator's live state, which is there
+   * from the first frame. The drawer's navigation.getState() can still be
+   * empty just after the app opens, and a tap then did nothing.
    */
   const pushScreen = useCallback(
     (screen: 'Support' | 'Groups') => {
-      // The root navigator's types know only its tabs.
-      const nav = navigation as unknown as {
-        navigate: (name: string, params?: object) => void
-      }
-      if (IS_WEB) {
-        nav.navigate(screen)
-      } else {
-        const state = navigation.getState()
-        const tab = state?.routes[state.index]?.name
-        if (tab) nav.navigate(tab, {screen})
-      }
+      void navigate({name: screen, params: undefined})
       setDrawerOpen(false)
     },
-    [navigation, setDrawerOpen],
+    [setDrawerOpen],
   )
 
   // delve.town's help page, shown in the app
