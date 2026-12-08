@@ -193,7 +193,15 @@ type Entry = {key: string; notification: Notification} & (
 )
 
 /** Notifications that share a group, newest first. */
-type Bucket = {first: Entry; notifications: Notification[]}
+type Bucket = {first: Entry; entries: Entry[]}
+
+/**
+ * Delvetown's web app gathers new posts from accounts the viewer gets
+ * notified about into one row ("New posts from Mio and 1 other"), as
+ * Bluesky's app did before grouped notifications: a post joins the row whose
+ * newest post is less than two days newer than it, whoever wrote it.
+ */
+const SUBSCRIBED_POST_WINDOW_MS = 48 * 60 * 60 * 1000
 
 /** The views a page's groups refer to, by DID or uri. */
 type Needs = {
@@ -371,12 +379,7 @@ async function listNotifications(
 
 /** How many groups a page's notifications make. */
 function countGroups(notifications: unknown[], feed: GroupedNotificationsFeed) {
-  const keys = new Set<string>()
-  for (const value of notifications) {
-    const entry = toEntry(value, feed)
-    if (entry) keys.add(entry.key)
-  }
-  return keys.size
+  return groupNotifications(notifications, feed).length
 }
 
 /**
@@ -388,12 +391,9 @@ function fittingLength(
   feed: GroupedNotificationsFeed,
   limit: number,
 ): number {
-  const keys = new Set<string>()
+  const grouper = createGrouper(feed)
   for (let i = 0; i < notifications.length; i++) {
-    const entry = toEntry(notifications[i], feed)
-    if (!entry || keys.has(entry.key)) continue
-    if (keys.size === limit) return i
-    keys.add(entry.key)
+    if (!grouper.add(notifications[i], limit)) return i
   }
   return notifications.length
 }
@@ -407,27 +407,57 @@ function groupNotifications(
   notifications: unknown[],
   feed: GroupedNotificationsFeed,
 ): Bucket[] {
-  const buckets = new Map<string, Bucket>()
-  for (const value of notifications) {
-    const entry = toEntry(value, feed)
-    if (!entry) continue
-    const bucket = buckets.get(entry.key)
-    if (bucket) {
-      bucket.notifications.push(entry.notification)
-    } else {
-      buckets.set(entry.key, {
-        first: entry,
-        notifications: [entry.notification],
-      })
-    }
+  const grouper = createGrouper(feed)
+  for (const value of notifications) grouper.add(value)
+  return grouper.buckets
+}
+
+/**
+ * Builds a page's groups one notification at a time, newest first. A
+ * notification joins the latest group with its key, except that a new post
+ * from an account the viewer gets notified about starts a new group once it's
+ * two days older than that group's newest.
+ */
+function createGrouper(feed: GroupedNotificationsFeed) {
+  const buckets: Bucket[] = []
+  const latest = new Map<string, Bucket>()
+  return {
+    buckets,
+    /**
+     * Adds one notification. Returns false, and adds nothing, when it would
+     * start a group past `limit`.
+     */
+    add(value: unknown, limit = Infinity): boolean {
+      const entry = toEntry(value, feed)
+      if (!entry) return true
+      const bucket = latest.get(entry.key)
+      if (bucket && joins(bucket, entry)) {
+        bucket.entries.push(entry)
+        return true
+      }
+      if (buckets.length >= limit) return false
+      const fresh: Bucket = {first: entry, entries: [entry]}
+      buckets.push(fresh)
+      latest.set(entry.key, fresh)
+      return true
+    },
   }
-  return [...buckets.values()]
+}
+
+function joins(bucket: Bucket, entry: Entry): boolean {
+  if (entry.kind !== 'subscribedPostGroup') return true
+  const gap =
+    Date.parse(bucket.first.notification.indexedAt) -
+    Date.parse(entry.notification.indexedAt)
+  // An unreadable date starts a group of its own
+  return Math.abs(gap) < SUBSCRIBED_POST_WINDOW_MS
 }
 
 /**
  * Works out which kind a notification shows as and which group it joins.
  * Likes and reposts group by what they're of, follows group together except
- * in the Followers feed, and everything else stands alone.
+ * in the Followers feed, new posts from accounts the viewer gets notified
+ * about group together, and everything else stands alone.
  */
 function toEntry(
   value: unknown,
@@ -532,7 +562,8 @@ function toEntry(
             ? 'mentionNotification'
             : 'subscribedPostGroup'
       return {
-        key: `${kind}|${uri}`,
+        // New posts from anyone share a group, within two days (`joins`)
+        key: kind === 'subscribedPostGroup' ? kind : `${kind}|${uri}`,
         notification,
         kind,
         post: uri,
@@ -602,7 +633,8 @@ function isFollowBack(
  * Turns a bucket into a group in the lexicon's shape, and notes the views it
  * refers to.
  */
-function toGroup({first, notifications}: Bucket, needs: Needs): Group {
+function toGroup({first, entries}: Bucket, needs: Needs): Group {
+  const notifications = entries.map(entry => entry.notification)
   const newest = notifications[0]
   const base = {
     isRead: notifications.every(n => n.isRead),
@@ -691,15 +723,20 @@ function toGroup({first, notifications}: Bucket, needs: Needs): Group {
       return single(kind)
     }
     case 'subscribedPostGroup': {
-      addProfile(needs, newest.author)
-      needs.posts.add(first.post)
-      if (first.parent) needs.posts.add(first.parent)
-      const item = {actor: newest.author.did, post: first.post}
+      // Every post in the group, newest first, each with its author
+      const items = entries.flatMap(entry => {
+        if (entry.kind !== 'subscribedPostGroup') return []
+        addProfile(needs, entry.notification.author)
+        needs.posts.add(entry.post)
+        if (entry.parent) needs.posts.add(entry.parent)
+        const item = {actor: entry.notification.author.did, post: entry.post}
+        return [entry.parent ? {...item, parent: entry.parent} : item]
+      })
       const kind: $Typed<SubscribedPostGroup> = {
         $type: `${NS}#subscribedPostGroup`,
-        items: [first.parent ? {...item, parent: first.parent} : item],
+        items,
       }
-      return single(kind)
+      return {...single(kind), count: items.length}
     }
     case 'replyNotification': {
       needs.posts.add(first.post)

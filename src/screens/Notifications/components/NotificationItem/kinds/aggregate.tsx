@@ -5,7 +5,6 @@ import {Plural, Trans, useLingui} from '@lingui/react/macro'
 
 import {makeCustomFeedLink} from '#/lib/routes/links'
 import {atoms as a} from '#/alf'
-import {NotificationActivitySmall_Filled_Corner0_Rounded as ActivityIcon} from '#/components/icons/Notification'
 import * as Item from '../Item'
 import {makeActivityListLink, makePostLink} from '../links'
 import {type NotificationOf} from '../types'
@@ -523,11 +522,11 @@ export function GeneratorLikeNotification({
 }
 
 /**
- * New posts from accounts the viewer has subscribed to. Posts from one author
- * have their avatar, and posts from several have an icon and the authors'
- * avatars, and expand to list the authors. A single post opens that post.
- * Several open the activity list with all of them, as does their "View all"
- * link.
+ * New posts from accounts the viewer has subscribed to. Delvetown shows them
+ * as its web app does: a bell in the left column and the authors' avatars,
+ * whether there's one author or several, and several expand to list the
+ * authors. A single post opens that post. Several open the activity list
+ * with all of them, as does their "View all" link.
  */
 export function SubscribedPostNotification({
   notification,
@@ -543,7 +542,6 @@ export function SubscribedPostNotification({
   const {actor, name, second, secondName, others} =
     Item.useGroupNames(notification)
   const isOnePost = postUris.length === 1
-  const isOneAuthor = others === 0
   const href = isOnePost ? makePostLink(post) : makeActivityListLink(postUris)
   const hasThumbnails = Item.getPostThumbnails(post.embed).length > 0
   const mediaBlurred = Item.usePostMediaBlurred(post)
@@ -565,13 +563,9 @@ export function SubscribedPostNotification({
               : l`New ${plural(count, {one: 'post', other: 'posts'})} from ${name}`
       }
       testID={`notification-${notification.type}-${notification.id}`}>
-      {isOneAuthor ? (
-        <Item.Avatar profile={actor} icon={ActivityIcon} tone="activity" />
-      ) : (
-        <Item.Icon glyph="activity" />
-      )}
+      <Item.Icon glyph="activity" />
       <Item.Content>
-        {!isOneAuthor && <Item.AvatarRow />}
+        <Item.AvatarRow />
         <Item.PrimaryText>
           {second ? (
             <Trans>

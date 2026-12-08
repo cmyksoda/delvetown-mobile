@@ -580,6 +580,39 @@ describe('getGroupedNotifications for Delvetown', () => {
     })
   })
 
+  it('gathers new posts from notified accounts within two days', async () => {
+    const {fetch: delveFetch} = createServer([
+      postNotif('subscribed-post', friend, 'news', 1),
+      like(alice, MY_POST, 2),
+      postNotif('subscribed-post', dan, 'quote', 3, THEIR_POST),
+      // Three days older than the newest, so it starts a group of its own
+      postNotif('subscribed-post', friend, 'old', 3 * 24 * 60),
+    ])
+
+    const {groups} = await getGrouped(delveFetch)
+
+    expect(groups.map(kindOf)).toEqual([
+      'subscribedPostGroup',
+      'likeGroup',
+      'subscribedPostGroup',
+    ])
+    expect(groups.map(group => group.count)).toEqual([2, 1, 1])
+    expect(kindJson(groups[0])).toEqual({
+      $type: `${NS}#subscribedPostGroup`,
+      items: [
+        {actor: friend.did, post: bsky(friend.did, 'feed.post', 'news')},
+        {
+          actor: dan.did,
+          post: bsky(dan.did, 'feed.post', 'quote'),
+          parent: bsky(dan.did, 'feed.post', 'theirs'),
+        },
+      ],
+    })
+    expect(kindJson(groups[2]).items).toEqual([
+      {actor: friend.did, post: bsky(friend.did, 'feed.post', 'old')},
+    ])
+  })
+
   it('tells follow-backs from follows by when the viewer followed', async () => {
     const followedFirst = person('first', {following: followUriAt(VIEWER, 60)})
     const followedLater = person('later', {following: followUriAt(VIEWER, 5)})

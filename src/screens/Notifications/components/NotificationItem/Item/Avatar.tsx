@@ -36,7 +36,7 @@ export type Glyph =
   | 'activity'
 
 /**
- * Activity (subscribed post) badges and icons use an orange that isn't in the
+ * Activity (subscribed post) badges use an orange that isn't in the
  * ALF palette yet.
  */
 const ACTIVITY_ORANGE = '#F26022'
@@ -197,7 +197,8 @@ function GlyphIcon({glyph}: {glyph: Glyph}) {
     case 'follow':
       return <PersonPlusIcon size="xl" fill={t.palette.primary_500} />
     case 'activity':
-      return <BellRingingIcon size="xl" fill={ACTIVITY_ORANGE} />
+      // Delvetown: the web app's bell is in the town's own colour
+      return <BellRingingIcon size="xl" fill={t.palette.primary_500} />
   }
 }
 
