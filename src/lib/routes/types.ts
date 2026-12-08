@@ -85,6 +85,7 @@ export type CommonNavigatorParams = {
   Log: undefined
   Support: undefined
   Groups: undefined
+  Group: {did: string; tab?: string}
   PrivacyPolicy: undefined
   TermsOfService: undefined
   CommunityGuidelines: undefined

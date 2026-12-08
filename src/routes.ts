@@ -77,6 +77,7 @@ export const router = new Router<AllNavigatableRoutes>({
   // support
   Support: '/support',
   Groups: '/groups',
+  Group: '/groups/:did',
   PrivacyPolicy: '/support/privacy',
   TermsOfService: '/support/tos',
   CommunityGuidelines: '/support/community-guidelines',

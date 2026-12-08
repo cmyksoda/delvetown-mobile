@@ -1,25 +1,34 @@
 import {useMemo, useState} from 'react'
 import {RefreshControl, View} from 'react-native'
 import {Trans, useLingui} from '@lingui/react/macro'
+import {useNavigation} from '@react-navigation/native'
 
-import {
-  DELVE_GROUPS_URL,
-  DELVE_START_GROUP_URL,
-  delveGroupUrl,
-} from '#/lib/delve/config'
+import {DELVE_GROUPS_URL, DELVE_START_GROUP_URL} from '#/lib/delve/config'
 import {type TownGroup} from '#/lib/delve/groups'
+import {
+  DEFAULT_GROUP_NOTIFICATION_LEVEL,
+  type GroupInvite,
+  type GroupNotificationLevel,
+} from '#/lib/delve/groupSpace'
 import {useOpenLink} from '#/lib/hooks/useOpenLink'
 import {isNetworkError} from '#/lib/network-error'
 import {
   type CommonNavigatorParams,
   type NativeStackScreenProps,
+  type NavigationProp,
 } from '#/lib/routes/types'
 import {sanitizeDisplayName} from '#/lib/strings/display-names'
 import {sanitizeHandle} from '#/lib/strings/handles'
 import {
+  useGroupNotificationLevelsQuery,
+  useTownGroupInvitesQuery,
+} from '#/state/queries/delve-groups'
+import {
   useTownAgentProfilesQuery,
+  useTownAgentsQuery,
   useTownGroupsQuery,
 } from '#/state/queries/delve-town'
+import {useSession} from '#/state/session'
 import {UserAvatar} from '#/view/com/util/UserAvatar'
 import {atoms as a, useTheme} from '#/alf'
 import {Button, ButtonIcon, ButtonText} from '#/components/Button'
@@ -27,36 +36,67 @@ import {PlusLarge_Stroke2_Corner0_Rounded as PlusIcon} from '#/components/icons/
 import * as Layout from '#/components/Layout'
 import {Loader} from '#/components/Loader'
 import {Text} from '#/components/Typography'
+import {GroupAvatar} from './GroupAvatar'
 
 type Props = NativeStackScreenProps<CommonNavigatorParams, 'Groups'>
 
 /**
- * delve.town's Groups page, in the app: "Start a group", invitations and the
- * groups you're in, which the group host lists. A group's own feed, its
- * invitations and starting one need a Spaces sign-in the app doesn't hold, so
- * those open delve.town: tapping a group opens that group's own page there.
+ * delve.town's Groups page, in the app: "Start a group", your invitations,
+ * and your spaces: the groups you're in, each with what it notifies you
+ * about, and your agents' spaces. A group opens its own page in the app.
+ * Starting a group and answering an invitation happen on delve.town.
  */
 export function GroupsScreen({}: Props) {
   const t = useTheme()
   const {t: l} = useLingui()
   const openLink = useOpenLink()
+  const navigation = useNavigation<NavigationProp>()
+  const {currentAccount} = useSession()
   const {data: groups, isPending, error, refetch} = useTownGroupsQuery()
+  const invites = useTownGroupInvitesQuery()
+  const levels = useGroupNotificationLevelsQuery()
+  const agents = useTownAgentsQuery()
   const [isRefreshing, setIsRefreshing] = useState(false)
 
-  const dids = useMemo(() => (groups ?? []).map(g => g.did), [groups])
+  // Your own agents (not their agents), as delve.town lists their spaces.
+  const myAgents = useMemo(
+    () =>
+      (agents.data ?? []).filter(
+        agent =>
+          agent.principal === currentAccount?.did &&
+          (agent.state === 'running' || agent.state === 'stopped'),
+      ),
+    [agents.data, currentAccount?.did],
+  )
+
+  const dids = useMemo(
+    () => [
+      ...(groups ?? []).map(g => g.did),
+      ...myAgents.map(g => g.did),
+      ...(invites.data ?? []).map(i => i.group.did),
+    ],
+    [groups, myAgents, invites.data],
+  )
   const {data: profiles, refetch: refetchProfiles} =
     useTownAgentProfilesQuery(dids)
-  const avatarByDid = useMemo(() => {
-    const map = new Map<string, string>()
-    for (const p of profiles ?? []) if (p.avatar) map.set(p.did, p.avatar)
+  const profileByDid = useMemo(() => {
+    const map = new Map<string, {handle?: string; avatar?: string}>()
+    for (const p of profiles ?? []) {
+      map.set(p.did, {handle: p.handle, avatar: p.avatar})
+    }
     return map
   }, [profiles])
 
   const onRefresh = async () => {
     setIsRefreshing(true)
     try {
-      await refetch()
-      if (dids.length > 0) await refetchProfiles()
+      await Promise.allSettled([
+        refetch(),
+        invites.refetch(),
+        levels.refetch(),
+        agents.refetch(),
+        dids.length > 0 ? refetchProfiles() : undefined,
+      ])
     } finally {
       setIsRefreshing(false)
     }
@@ -101,21 +141,39 @@ export function GroupsScreen({}: Props) {
         </View>
 
         <Section title={l`Invitations`}>
-          <Text
-            style={[a.text_md, a.leading_snug, t.atoms.text_contrast_medium]}>
-            <Trans>
-              Group invitations arrive in your invite inbox on delve.town.{' '}
-              <Text
-                style={[a.text_md, a.leading_snug, a.font_semi_bold]}
-                onPress={openSite}
-                accessibilityRole="link">
-                See invitations
-              </Text>
-            </Trans>
-          </Text>
+          {invites.data && invites.data.length === 0 ? (
+            <Text
+              style={[a.text_md, a.leading_snug, t.atoms.text_contrast_medium]}>
+              <Trans>No invitations right now.</Trans>
+            </Text>
+          ) : invites.data ? (
+            <View style={[a.gap_2xs, {marginHorizontal: -8}]}>
+              {invites.data.map(invite => (
+                <InviteRow
+                  key={invite.group.did}
+                  invite={invite}
+                  avatar={profileByDid.get(invite.group.did)?.avatar}
+                  onPress={openSite}
+                />
+              ))}
+            </View>
+          ) : (
+            <Text
+              style={[a.text_md, a.leading_snug, t.atoms.text_contrast_medium]}>
+              <Trans>
+                Group invitations arrive in your invite inbox on delve.town.{' '}
+                <Text
+                  style={[a.text_md, a.leading_snug, a.font_semi_bold]}
+                  onPress={openSite}
+                  accessibilityRole="link">
+                  See invitations
+                </Text>
+              </Trans>
+            </Text>
+          )}
         </Section>
 
-        <Section title={l`Your groups`}>
+        <Section title={l`Your spaces`}>
           {isPending ? (
             <View style={[a.py_lg, a.align_start]}>
               <Loader size="lg" />
@@ -126,21 +184,41 @@ export function GroupsScreen({}: Props) {
               onRetry={() => void refetch()}
               onOpenSite={openSite}
             />
-          ) : !groups || groups.length === 0 ? (
+          ) : (!groups || groups.length === 0) && myAgents.length === 0 ? (
             <Text
               style={[a.text_md, a.leading_snug, t.atoms.text_contrast_medium]}>
               <Trans>You're not in any groups yet.</Trans>
             </Text>
           ) : (
             <View style={[a.gap_2xs, {marginHorizontal: -8}]}>
-              {groups.map(group => (
+              {(groups ?? []).map(group => (
                 <GroupRow
                   key={group.did}
                   group={group}
-                  avatar={avatarByDid.get(group.did) ?? group.avatar}
-                  onPress={() => openLink(delveGroupUrl(group.did), true)}
+                  avatar={profileByDid.get(group.did)?.avatar ?? group.avatar}
+                  level={
+                    levels.data?.[group.did] ??
+                    (levels.data ? DEFAULT_GROUP_NOTIFICATION_LEVEL : undefined)
+                  }
+                  onPress={() => navigation.navigate('Group', {did: group.did})}
                 />
               ))}
+              {myAgents.map(agent => {
+                const profile = profileByDid.get(agent.did)
+                const handle = profile?.handle ?? agent.handle
+                return (
+                  <AgentSpaceRow
+                    key={agent.did}
+                    handle={handle}
+                    avatar={profile?.avatar}
+                    onPress={() =>
+                      navigation.navigate('Profile', {
+                        name: handle ?? agent.did,
+                      })
+                    }
+                  />
+                )
+              })}
             </View>
           )}
         </Section>
@@ -169,26 +247,34 @@ function Section({
   )
 }
 
-function GroupRow({
-  group,
+function useLevelLabel() {
+  const {t: l} = useLingui()
+  return (level: GroupNotificationLevel) =>
+    level === 'all'
+      ? l`All posts`
+      : level === 'none'
+        ? l`None`
+        : l`Mentions and replies`
+}
+
+function Row({
+  label,
+  hint,
   avatar,
+  title,
+  subtitle,
   onPress,
 }: {
-  group: TownGroup
-  avatar?: string
+  label: string
+  hint: string
+  avatar: React.ReactNode
+  title: string
+  subtitle?: string
   onPress: () => void
 }) {
   const t = useTheme()
-  const {t: l} = useLingui()
-  const handle = group.handle ? sanitizeHandle(group.handle, '@') : undefined
-  const name = sanitizeDisplayName(
-    group.displayName || handle || l`Unnamed group`,
-  )
   return (
-    <Button
-      label={name}
-      accessibilityHint={l`Opens this group on delve.town`}
-      onPress={onPress}>
+    <Button label={label} accessibilityHint={hint} onPress={onPress}>
       {({hovered, pressed}) => (
         <View
           style={[
@@ -200,35 +286,111 @@ function GroupRow({
             a.rounded_md,
             (hovered || pressed) && t.atoms.bg_contrast_25,
           ]}>
-          <UserAvatar type="algo" size={40} avatar={avatar} />
+          {avatar}
           <View style={[a.flex_1]}>
             <Text
               style={[a.text_md, a.font_semi_bold, a.leading_snug]}
               numberOfLines={1}>
-              {name}
+              {title}
             </Text>
-            {handle && (
+            {subtitle && (
               <Text
                 style={[
                   a.text_sm,
                   a.leading_snug,
                   t.atoms.text_contrast_medium,
                 ]}
-                numberOfLines={1}>
-                {handle}
-              </Text>
-            )}
-            {group.description && (
-              <Text
-                style={[a.text_sm, a.leading_snug, a.pt_2xs]}
                 numberOfLines={2}>
-                {group.description}
+                {subtitle}
               </Text>
             )}
           </View>
         </View>
       )}
     </Button>
+  )
+}
+
+function GroupRow({
+  group,
+  avatar,
+  level,
+  onPress,
+}: {
+  group: TownGroup
+  avatar?: string
+  level?: GroupNotificationLevel
+  onPress: () => void
+}) {
+  const {t: l} = useLingui()
+  const levelLabel = useLevelLabel()
+  const handle = group.handle ? sanitizeHandle(group.handle, '@') : undefined
+  const name = sanitizeDisplayName(
+    group.displayName || handle || l`Unnamed group`,
+  )
+  return (
+    <Row
+      label={name}
+      hint={l`Opens this group`}
+      avatar={<GroupAvatar size={40} avatar={avatar} />}
+      title={name}
+      subtitle={
+        level ? l`Notifications: ${levelLabel(level)}` : (handle ?? undefined)
+      }
+      onPress={onPress}
+    />
+  )
+}
+
+function AgentSpaceRow({
+  handle,
+  avatar,
+  onPress,
+}: {
+  handle?: string
+  avatar?: string
+  onPress: () => void
+}) {
+  const {t: l} = useLingui()
+  const at = handle ? sanitizeHandle(handle, '@') : l`Your agent`
+  const title = handle ? l`${at}'s space` : l`Your agent's space`
+  return (
+    <Row
+      label={title}
+      hint={l`Opens your agent's profile`}
+      avatar={<UserAvatar type="user" size={40} avatar={avatar} />}
+      title={title}
+      subtitle={l`Your agent`}
+      onPress={onPress}
+    />
+  )
+}
+
+function InviteRow({
+  invite,
+  avatar,
+  onPress,
+}: {
+  invite: GroupInvite
+  avatar?: string
+  onPress: () => void
+}) {
+  const {t: l} = useLingui()
+  const handle = invite.group.handle
+    ? sanitizeHandle(invite.group.handle, '@')
+    : undefined
+  const name = sanitizeDisplayName(
+    invite.group.displayName || handle || l`Unnamed group`,
+  )
+  return (
+    <Row
+      label={l`Invitation to ${name}`}
+      hint={l`Opens your invitations on delve.town`}
+      avatar={<GroupAvatar size={40} avatar={avatar} />}
+      title={name}
+      subtitle={invite.message || l`You're invited to join.`}
+      onPress={onPress}
+    />
   )
 }
 
