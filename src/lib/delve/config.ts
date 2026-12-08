@@ -43,6 +43,15 @@ export const DELVE_SITE_URL = 'https://delve.town'
  */
 export const DELVE_GROUPS_URL = `${DELVE_SITE_URL}/groups`
 
+/**
+ * A group's own page on delve.town, by the group's DID, which is what the
+ * group host's `org.atgrp.internal.getGroup` takes. Tapping a group in the
+ * app opens this page rather than the Groups list.
+ */
+export function delveGroupUrl(did: string) {
+  return `${DELVE_GROUPS_URL}/${did}`
+}
+
 /** delve.town's page for starting a group. */
 export const DELVE_START_GROUP_URL = `${DELVE_SITE_URL}/start-a-group`
 

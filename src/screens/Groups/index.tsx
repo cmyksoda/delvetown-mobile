@@ -2,7 +2,11 @@ import {useMemo, useState} from 'react'
 import {RefreshControl, View} from 'react-native'
 import {Trans, useLingui} from '@lingui/react/macro'
 
-import {DELVE_GROUPS_URL, DELVE_START_GROUP_URL} from '#/lib/delve/config'
+import {
+  DELVE_GROUPS_URL,
+  DELVE_START_GROUP_URL,
+  delveGroupUrl,
+} from '#/lib/delve/config'
 import {type TownGroup} from '#/lib/delve/groups'
 import {useOpenLink} from '#/lib/hooks/useOpenLink'
 import {isNetworkError} from '#/lib/network-error'
@@ -30,7 +34,7 @@ type Props = NativeStackScreenProps<CommonNavigatorParams, 'Groups'>
  * delve.town's Groups page, in the app: "Start a group", invitations and the
  * groups you're in, which the group host lists. A group's own feed, its
  * invitations and starting one need a Spaces sign-in the app doesn't hold, so
- * those open delve.town.
+ * those open delve.town: tapping a group opens that group's own page there.
  */
 export function GroupsScreen({}: Props) {
   const t = useTheme()
@@ -134,7 +138,7 @@ export function GroupsScreen({}: Props) {
                   key={group.did}
                   group={group}
                   avatar={avatarByDid.get(group.did) ?? group.avatar}
-                  onPress={openSite}
+                  onPress={() => openLink(delveGroupUrl(group.did), true)}
                 />
               ))}
             </View>
