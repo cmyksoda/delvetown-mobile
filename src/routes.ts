@@ -76,8 +76,15 @@ export const router = new Router<AllNavigatableRoutes>({
   FindContactsSettings: '/settings/find-contacts',
   // support
   Support: '/support',
-  Groups: '/groups',
-  Group: '/groups/:did',
+  // delve.town's group pages. A link may end in a slash, and a link to one
+  // post in a group opens that group's page; '/groups/' is still the list.
+  Groups: ['/groups', '/groups/'],
+  Group: [
+    '/groups/:did',
+    '/groups/:did/',
+    '/groups/:did/:space/post/:author/:rkey',
+    '/groups/:did/:space/post/:author/:rkey/',
+  ],
   PrivacyPolicy: '/support/privacy',
   TermsOfService: '/support/tos',
   CommunityGuidelines: '/support/community-guidelines',
