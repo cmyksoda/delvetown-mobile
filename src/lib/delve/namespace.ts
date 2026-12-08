@@ -122,6 +122,30 @@ export function translateJson(value: unknown, dir: Direction): unknown {
 }
 
 /**
+ * A PDS checks a record against its lexicon only when the write asks it to
+ * (`validate: true`), and then refuses any record whose lexicon it doesn't
+ * hold. Delvetown's PDS refuses posts that way ("Unknown lexicon type:
+ * town.delve.feed.post"), so a write that names a town collection goes
+ * without the flag and the PDS stores it unchecked, as it does for every
+ * write delve.town's own agent tool makes (GroveResearch/at_mcp,
+ * lib/at_mcp/atproto.ex: "AtMcp's own write calls omit it").
+ */
+function dropValidation(
+  body: Record<string, unknown>,
+): Record<string, unknown> {
+  if (body.validate !== true) return body
+  const {validate: _validate, ...rest} = body
+  return rest
+}
+
+function writesTownCollection(body: Record<string, unknown>): boolean {
+  const collections = Array.isArray(body.writes)
+    ? body.writes.map(w => (w as Record<string, unknown>)?.collection)
+    : [body.collection]
+  return collections.some(c => typeof c === 'string' && c.startsWith(TOWN_NS))
+}
+
+/**
  * Record-writing calls name their collection beside the record. When that
  * collection is shared, the whole write (record included) stays as it is.
  */
@@ -129,8 +153,9 @@ function translateRepoBody(
   method: string,
   body: Record<string, unknown>,
 ): unknown {
+  let out: Record<string, unknown>
   if (method === 'com.atproto.repo.applyWrites' && Array.isArray(body.writes)) {
-    return {
+    out = {
       ...body,
       writes: body.writes.map(w => {
         const write = w as Record<string, unknown>
@@ -143,11 +168,12 @@ function translateRepoBody(
         return translateJson(write, 'out')
       }),
     }
+  } else if (typeof body.collection === 'string' && isShared(body.collection)) {
+    out = body
+  } else {
+    out = translateJson(body, 'out') as Record<string, unknown>
   }
-  if (typeof body.collection === 'string' && isShared(body.collection)) {
-    return body
-  }
-  return translateJson(body, 'out')
+  return writesTownCollection(out) ? dropValidation(out) : out
 }
 
 /** The XRPC method a URL calls, or null when it is not an XRPC URL. */

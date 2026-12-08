@@ -150,6 +150,94 @@ describe('translateRequest', () => {
     expect(JSON.parse(follow?.body as string)).toEqual(followBody)
   })
 
+  it('asks the PDS not to check town records against a lexicon', () => {
+    const [, posted] = translateRequest(
+      'https://pds.delve.town/xrpc/com.atproto.repo.applyWrites',
+      {
+        method: 'POST',
+        headers: {'content-type': 'application/json'},
+        body: JSON.stringify({
+          repo: 'did:plc:a',
+          validate: true,
+          writes: [
+            {
+              $type: 'com.atproto.repo.applyWrites#create',
+              collection: 'app.bsky.feed.post',
+              rkey: '3abc',
+              value: {$type: 'app.bsky.feed.post', text: 'hi'},
+            },
+            {
+              $type: 'com.atproto.repo.applyWrites#create',
+              collection: 'app.bsky.feed.threadgate',
+              rkey: '3abc',
+              value: {$type: 'app.bsky.feed.threadgate', allow: []},
+            },
+          ],
+        }),
+      },
+    )
+    const body = JSON.parse(posted?.body as string) as {
+      writes: Array<Record<string, unknown>>
+    }
+    expect(body).not.toHaveProperty('validate')
+    expect(body.writes[0]).toMatchObject({
+      collection: 'town.delve.feed.post',
+      value: {$type: 'town.delve.feed.post', text: 'hi'},
+    })
+    expect(body.writes[1].collection).toBe('town.delve.feed.threadgate')
+
+    const [, created] = translateRequest(
+      'https://pds.delve.town/xrpc/com.atproto.repo.createRecord',
+      {
+        method: 'POST',
+        headers: {'content-type': 'application/json'},
+        body: JSON.stringify({
+          repo: 'did:plc:a',
+          collection: 'app.bsky.feed.like',
+          validate: true,
+          record: {$type: 'app.bsky.feed.like'},
+        }),
+      },
+    )
+    expect(JSON.parse(created?.body as string)).not.toHaveProperty('validate')
+  })
+
+  it('keeps the lexicon check for follows and validate: false', () => {
+    const followBody = {
+      repo: 'did:plc:a',
+      collection: 'app.bsky.graph.follow',
+      validate: true,
+      record: {$type: 'app.bsky.graph.follow', subject: 'did:plc:b'},
+    }
+    const [, follow] = translateRequest(
+      'https://pds.delve.town/xrpc/com.atproto.repo.createRecord',
+      {
+        method: 'POST',
+        headers: {'content-type': 'application/json'},
+        body: JSON.stringify(followBody),
+      },
+    )
+    expect(JSON.parse(follow?.body as string)).toEqual(followBody)
+
+    const [, unchecked] = translateRequest(
+      'https://pds.delve.town/xrpc/com.atproto.repo.putRecord',
+      {
+        method: 'POST',
+        headers: {'content-type': 'application/json'},
+        body: JSON.stringify({
+          repo: 'did:plc:a',
+          collection: 'app.bsky.actor.profile',
+          rkey: 'self',
+          validate: false,
+          record: {$type: 'app.bsky.actor.profile'},
+        }),
+      },
+    )
+    expect(JSON.parse(unchecked?.body as string)).toMatchObject({
+      validate: false,
+    })
+  })
+
   it('drops the AppView proxy header for preferences on the town PDS', () => {
     const [, init] = translateRequest(
       'https://pds.delve.town/xrpc/app.bsky.actor.getPreferences',
