@@ -1,14 +1,15 @@
 import {type DidString} from '@atproto/syntax'
 
-import packageJson from '#/../package.json'
+import delvetown from '#/lib/delve/version.json'
 
 /**
- * The semver version of the app, as defined in `package.json.`
+ * The semver version of the app: Delvetown Mobile's own, from
+ * `src/lib/delve/version.json`.
  *
  * N.B. The fallback is needed for Render.com deployments
  */
 export const RELEASE_VERSION: string =
-  process.env.EXPO_PUBLIC_RELEASE_VERSION || packageJson.version
+  process.env.EXPO_PUBLIC_RELEASE_VERSION || delvetown.version
 
 /**
  * The env the app is running in e.g. development, testflight, production, e2e

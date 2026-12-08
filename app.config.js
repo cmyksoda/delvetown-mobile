@@ -1,5 +1,5 @@
 // @ts-check
-const pkg = require('./package.json')
+const delvetown = require('./src/lib/delve/version.json')
 const {getNativeQueries} = require('./src/components/ShareDialog/catalog.ts')
 
 /**
@@ -8,9 +8,16 @@ const {getNativeQueries} = require('./src/components/ShareDialog/catalog.ts')
  */
 module.exports = function (_config) {
   /**
-   * App version number. Should be incremented as part of a release cycle.
+   * Delvetown Mobile's own version, kept apart from package.json so Bluesky's
+   * version bumps don't change it. Raise it for each release.
    */
-  const VERSION = pkg.version
+  const VERSION = delvetown.version
+  /**
+   * Android's versionCode and iOS's build number, from the version (0.1.0 is
+   * 100, 1.2.3 is 10203), so every release can install over the last one.
+   */
+  const [MAJOR, MINOR, PATCH] = VERSION.split('.').map(Number)
+  const BUILD_NUMBER = MAJOR * 10000 + MINOR * 100 + PATCH
 
   /**
    * Delvetown's own identity, under the fork owner's namespace, so it can sit
@@ -76,6 +83,7 @@ module.exports = function (_config) {
       ios: {
         supportsTablet: true,
         bundleIdentifier: APP_ID,
+        buildNumber: String(BUILD_NUMBER),
         appleTeamId: process.env.EXPO_APPLE_TEAM_ID,
         config: {
           usesNonExemptEncryption: false,
@@ -214,6 +222,7 @@ module.exports = function (_config) {
           backgroundColor: NIGHT,
         },
         package: APP_ID,
+        versionCode: BUILD_NUMBER,
         blockedPermissions: ['android.permission.ACCESS_FINE_LOCATION'],
         intentFilters: [
           {
