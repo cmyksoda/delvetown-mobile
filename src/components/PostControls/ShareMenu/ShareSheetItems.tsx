@@ -10,11 +10,6 @@ import {simpleShareText} from '#/lib/sharing'
 import {toShareUrl} from '#/lib/strings/url-helpers'
 import {useProfileShadow} from '#/state/cache/profile-shadow'
 import {precachePost} from '#/state/queries/post'
-import {useSession} from '#/state/session'
-import {
-  Bookmark_Filled_Corner0_Rounded as BookmarkFilledIcon,
-  Bookmark_Stroke2_Corner0_Rounded as BookmarkIcon,
-} from '#/components/icons/Bookmark'
 import {Clipboard_Stroke2_Corner2_Rounded as ClipboardIcon} from '#/components/icons/Clipboard'
 import {Image_Stroke2_Corner2_Rounded as ImageIcon} from '#/components/icons/Image'
 import * as Menu from '#/components/Menu'
@@ -31,20 +26,18 @@ import {
   useInstagramStoryAvailable,
 } from '#/features/postImage'
 import {useDevMode} from '#/storage/hooks/dev-mode'
-import {usePostBookmark} from '../BookmarkButton'
 import {isPostLoggedInOnly} from '../util'
 import {type ShareMenuItemsProps} from './ShareMenuItems.types'
 
 /**
- * The share sheet for a post. Adds Save to the shared sheet.
+ * The share sheet for a post. Delvetown leaves out Bluesky's Save tile here,
+ * since the post's own bookmark button already saves it.
  */
 export function ShareSheetItems({
   post,
   postNumbering,
   onShare,
-  logContext,
 }: ShareMenuItemsProps): React.ReactNode {
-  const {hasSession} = useSession()
   const {t: l} = useLingui()
   const [devModeEnabled] = useDevMode()
   const queryClient = useQueryClient()
@@ -53,11 +46,6 @@ export function ShareSheetItems({
 
   const postUri = post.uri
   const postAuthor = useProfileShadow(post.author)
-  const {isBookmarked, toggleBookmark} = usePostBookmark({
-    post,
-    logContext,
-    entryPoint: 'ShareMenu',
-  })
 
   const href = useMemo(() => {
     const urip = new AtUri(postUri)
@@ -132,32 +120,7 @@ export function ShareSheetItems({
       ]
     : []
 
-  const saveActions: ShareAction[] = hasSession
-    ? [
-        {
-          id: 'save',
-          label: isBookmarked
-            ? l({
-                message: 'Saved',
-                comment:
-                  'Share menu toggle label once the post is in saved posts; tapping again removes it',
-              })
-            : l({
-                message: 'Save',
-                comment: 'Share menu toggle that adds the post to saved posts',
-              }),
-          accessibilityLabel: isBookmarked
-            ? l`Remove from saved posts`
-            : l`Add to saved posts`,
-          icon: isBookmarked ? BookmarkFilledIcon : BookmarkIcon,
-          active: isBookmarked,
-          stayOpen: true,
-          onPress: () => void toggleBookmark(),
-        },
-      ]
-    : []
-
-  const actions = [...saveActions, ...imageActions]
+  const actions = imageActions
 
   const onShareATURI = () => {
     void simpleShareText(postUri)

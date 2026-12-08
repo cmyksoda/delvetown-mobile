@@ -5,6 +5,7 @@ import * as ExpoClipboard from 'expo-clipboard'
 import {Trans, useLingui} from '@lingui/react/macro'
 import {useNavigation} from '@react-navigation/native'
 
+import {DELVE_UNSUPPORTED} from '#/lib/delve/config'
 import {type NavigationProp} from '#/lib/routes/types'
 import {shareUrl} from '#/lib/sharing'
 import {useSession} from '#/state/session'
@@ -35,7 +36,7 @@ import {useInstalledSharePlatforms} from './useInstalledSharePlatforms'
 
 type ShareSheetProps = {
   subject: ShareSubject
-  /** Extra actions after "Copy link", e.g. a post's Save toggle. */
+  /** Extra actions after the apps and before More, e.g. a post's As image. */
   actions?: ShareAction[]
   /**
    * Brand tiles among the installed apps, e.g. a post's Instagram Story.
@@ -89,7 +90,11 @@ export function ShareSheetOuter({
   const aa = useAgeAssurance()
 
   const {uri, authorDid, type: subjectType} = subject
-  const showChats = hasSession && aa.state.access === aa.Access.Full
+  // Delvetown has no chats, so the chat search and grid stay hidden
+  const showChats =
+    hasSession &&
+    aa.state.access === aa.Access.Full &&
+    !DELVE_UNSUPPORTED.directMessages
 
   const onNativeShare = () => {
     ax.metric('share:press:nativeShare', {
@@ -169,13 +174,16 @@ export function ShareSheetOuter({
     sendViaChatControl.open()
   }
 
-  const allActions: ShareAction[] = [
+  // Delvetown: Copy link starts the one row, and More ends it
+  const leadingActions: ShareAction[] = [
     {
       id: 'copyLink',
       label: l`Copy link`,
       icon: ChainLinkIcon,
       onPress: () => void onCopyLink(),
     },
+  ]
+  const trailingActions: ShareAction[] = [
     ...actions,
     {
       id: 'more',
@@ -196,7 +204,8 @@ export function ShareSheetOuter({
         showChats={showChats}
         onOpenDmSearch={onOpenDmSearch}
         onSelectRecentChat={onSelectRecentChat}
-        actions={allActions}
+        leadingActions={leadingActions}
+        actions={trailingActions}
         appTiles={appTiles}
         subject={subject}
         onShare={onShare}>
@@ -220,6 +229,7 @@ function ShareSheetBody({
   showChats,
   onOpenDmSearch,
   onSelectRecentChat,
+  leadingActions,
   actions,
   appTiles,
   subject,
@@ -230,6 +240,9 @@ function ShareSheetBody({
   showChats: boolean
   onOpenDmSearch: () => void
   onSelectRecentChat: (conversation: string, position: number) => void
+  /** Before the apps: Copy link. */
+  leadingActions: ShareAction[]
+  /** After the apps, ending with More. */
   actions: ShareAction[]
   /** Hidden with the apps for logged-in-only subjects. */
   appTiles: ShareAppTile[]
@@ -300,6 +313,7 @@ function ShareSheetBody({
         <InstalledAppsShareRow
           // Logged-out viewers can't open it, so only link options show
           showApps={!subject.loggedInOnlyNotice}
+          leadingActions={leadingActions}
           actions={actions}
           appTiles={subject.loggedInOnlyNotice ? [] : appTiles}
           subject={subject}

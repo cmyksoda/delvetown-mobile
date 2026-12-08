@@ -3,6 +3,10 @@
 The native share sheet for posts, profiles, feeds and lists. It shows recent chats, the installed apps, and
 actions like Copy link and the system share sheet.
 
+Delvetown keeps it to one row: Copy link, then the installed apps, then More
+(the system share sheet). Delvetown has no chats, so the chat search and grid
+stay hidden, and a post's sheet has no Save tile.
+
 - `ShareSheet.tsx` is the sheet. `ShareSheet` opens with a dialog control, from
   a button or another menu. `ShareSheetOuter` renders inside an existing
   `Menu.Root`, which is how a post's share button uses it. Both are native

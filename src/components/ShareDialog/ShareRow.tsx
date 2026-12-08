@@ -39,7 +39,7 @@ const MIN_ITEM_WIDTH = 64
 const GAP = tokens.space.sm
 /**
  * Tiles per screen width. The half tile at the edge reads as "swipe for more"
- * instead of a clipped item, and both rows share it so they line up.
+ * instead of a clipped item.
  */
 const COLUMNS = 4.5
 /**
@@ -102,13 +102,14 @@ function getAppTileIndex(
 }
 
 /**
- * Two rows: the apps to share to, then neutral actions like "Copy link".
- * Each scrolls edge to edge, so this sits directly in the sheet's padded
- * content.
+ * Delvetown: one row instead of Bluesky's two. Copy link comes first, then the
+ * apps to share to, then the rest of the actions, ending with More. It
+ * scrolls edge to edge, so this sits directly in the sheet's padded content.
  */
 export function ShareRow({
   platformIds,
   appTiles = [],
+  leadingActions = [],
   actions = [],
   subject,
   onShare,
@@ -121,7 +122,9 @@ export function ShareRow({
    * share link, like the Instagram story screen. Placed by their `before`.
    */
   appTiles?: ShareAppTile[]
-  /** Actions shown in the second row, under the platforms. */
+  /** Actions before the platforms, at the start of the row: Copy link. */
+  leadingActions?: ShareAction[]
+  /** Actions after the platforms, at the end of the row, e.g. More. */
   actions?: ShareAction[]
   /** What's shared: filled in when an app opens, and logged. */
   subject: ShareSubject
@@ -222,39 +225,34 @@ export function ShareRow({
         />
       ))
 
+  const actionButtons = (list: ShareAction[]) =>
+    list.map(action => (
+      <ShareActionButton
+        key={action.id}
+        action={action}
+        width={itemWidth}
+        onPress={() => onPressAction(action)}
+      />
+    ))
+
   return (
     <View
-      style={[
-        a.relative,
-        a.gap_lg,
-        a.pb_md,
-        {marginHorizontal: SHEET_GUTTER * -1},
-      ]}
+      style={[a.relative, a.pb_md, {marginHorizontal: SHEET_GUTTER * -1}]}
       onLayout={e => setItemWidth(getItemWidth(e.nativeEvent.layout.width))}>
-      {appTiles.length + platformIds.length > 0 && (
-        <TileRow>
-          {platformIds.map((id, index) => (
-            <Fragment key={id}>
-              {appTilesAt(index)}
-              <SharePlatformButton
-                id={id}
-                width={itemWidth}
-                onPress={label => onPressPlatform(id, label, index)}
-              />
-            </Fragment>
-          ))}
-          {appTilesAt(platformIds.length)}
-        </TileRow>
-      )}
       <TileRow>
-        {actions.map(action => (
-          <ShareActionButton
-            key={action.id}
-            action={action}
-            width={itemWidth}
-            onPress={() => onPressAction(action)}
-          />
+        {actionButtons(leadingActions)}
+        {platformIds.map((id, index) => (
+          <Fragment key={id}>
+            {appTilesAt(index)}
+            <SharePlatformButton
+              id={id}
+              width={itemWidth}
+              onPress={label => onPressPlatform(id, label, index)}
+            />
+          </Fragment>
         ))}
+        {appTilesAt(platformIds.length)}
+        {actionButtons(actions)}
       </TileRow>
     </View>
   )
