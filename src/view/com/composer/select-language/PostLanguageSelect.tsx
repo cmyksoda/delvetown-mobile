@@ -224,7 +224,12 @@ function LanguageBtn({
         }),
       )}
       accessibilityHint={_(msg`Opens post language settings`)}
-      style={[a.mr_xs, a.overflow_hidden]}
+      /**
+       * Delvetown: no characters-left circle sits beside it, so the language
+       * ends as far from the screen's edge as the gallery button starts from
+       * the other one (the footer's 7 plus 8 here, like that button's own).
+       */
+      style={[a.overflow_hidden, {paddingHorizontal: 8}]}
       {...props}
       onPress={e => {
         props.onPress?.(e)

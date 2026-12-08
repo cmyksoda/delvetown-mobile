@@ -2297,7 +2297,8 @@ function ComposerFooter({
       style={[
         a.flex_row,
         a.py_xs,
-        {paddingLeft: 7, paddingRight: 16},
+        // Delvetown: even edges now that the language select ends the row.
+        {paddingLeft: 7, paddingRight: 7},
         a.align_center,
         a.border_t,
         t.atoms.bg,
